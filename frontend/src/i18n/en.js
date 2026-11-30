@@ -51,6 +51,23 @@ const en = {
       barcode_reader_unavailable: 'The barcode reader is not working. Ask the admin to check the setup.',
       failed: 'Cannot reach the scanner. Trying again…',
     },
+    readLabel: 'Read label instead',
+  },
+  label: {
+    reading: 'Reading the label…',
+    readingHint: 'Hold the medicine name flat and still, close to the camera.',
+    title: 'Is it one of these?',
+    checkBox: 'Read from the label, so check the name on the box before you pick.',
+    score: (pct) => `${pct}% match`,
+    noMatch: 'No medicine name found',
+    noMatchHint: 'Hold the name closer, out of the glare, and try again.',
+    failed: 'Could not read the label',
+    retry: 'Try again',
+    errors: {
+      ocr_engine_unavailable: 'Label reading is not set up on this kiosk. Ask the admin.',
+      camera_unavailable: 'Camera not found. Check that it is plugged in.',
+      failed: 'Cannot reach TamBot. Try again.',
+    },
   },
   results: {
     screen: 'Scan results',

@@ -4,8 +4,10 @@ import Button from '../../components/atoms/Button.jsx'
 import InlineAlert from '../../components/molecules/InlineAlert.jsx'
 import ScanProgress from '../../components/molecules/ScanProgress.jsx'
 import CameraViewfinder from '../../components/organisms/CameraViewfinder.jsx'
+import LabelMatchModal from '../../components/organisms/modals/LabelMatchModal.jsx'
+import LookAlikeModal from '../../components/organisms/modals/LookAlikeModal.jsx'
 import { useKiosk } from '../../layouts/KioskContext.jsx'
-import { scanFrame, scanPreviewUrl } from '../../services/api.js'
+import { getMedicine, readLabel, scanFrame, scanPreviewUrl } from '../../services/api.js'
 import { saveScan } from '../../services/scanSession.js'
 import './personnel.css'
 
@@ -31,7 +33,11 @@ export default function ScanPage() {
   const [aspect, setAspect] = useState(null) // camera frame width / height
   const [error, setError] = useState(null) // camera_unavailable | barcode_reader_unavailable | failed
   const [preview, setPreview] = useState({ key: 0, ok: true })
+  const [label, setLabel] = useState(null) // OCR modal: { step, matches, message } or null
+  const [lookAlike, setLookAlike] = useState(null) // { medicine, confuseWith } after picking a look-alike
   const hadError = useRef(false)
+  const paused = useRef(false) // no barcode reads while OCR runs: both are heavy on the Pi's CPU
+  const labelAttempt = useRef(0)
 
   // A box can be missed in one frame (glare, hand in the way), so packages are collected
   // across frames: once found, a package stays in the list even if its box disappears.
@@ -39,6 +45,10 @@ export default function ScanPage() {
     let stopped = false
     let timer
     const tick = async () => {
+      if (paused.current) {
+        timer = setTimeout(tick, POLL_MS)
+        return
+      }
       try {
         const { frame, slots } = await scanFrame()
         if (stopped) return
@@ -68,6 +78,38 @@ export default function ScanPage() {
     navigate('/personnel/results')
   }
 
+  // ---- Read label (OCR): for boxes whose barcode can't be read ----
+  const startReading = async () => {
+    const id = ++labelAttempt.current // a cancelled attempt must not reopen the modal later
+    paused.current = true
+    setLabel({ step: 'reading' })
+    try {
+      const { matches } = await readLabel()
+      if (labelAttempt.current !== id) return
+      setLabel(matches.length ? { step: 'results', matches } : { step: 'empty' })
+    } catch (err) {
+      if (labelAttempt.current !== id) return
+      const messages = t.label.errors
+      setLabel({ step: 'error', message: messages[err.detail?.error] ?? messages.failed })
+    }
+  }
+
+  const closeLabel = () => {
+    labelAttempt.current++
+    paused.current = false
+    setLabel(null)
+  }
+
+  const openMedicine = (id) => navigate(`/personnel/medicine/${id}`, { state: { from: 'label' } })
+
+  // Same safety rule as scan results: a look-alike needs the "I've checked it" step first.
+  const pickMatch = async (medicine) => {
+    if (medicine.kioskStatus !== 'lookalike') return openMedicine(medicine.id)
+    const full = await getMedicine(medicine.id)
+    setLabel(null)
+    setLookAlike({ medicine, confuseWith: full.lookAlikes[0] })
+  }
+
   return (
     <div className="kiosk-page scan">
       <CameraViewfinder
@@ -91,11 +133,39 @@ export default function ScanPage() {
           <Button variant="primary" size="l" icon="next" fullWidth disabled={!found.length} onClick={seeResults}>
             {t.scan.seeResults}
           </Button>
+          <Button variant="ghost" size="l" icon="eye" fullWidth onClick={startReading}>
+            {t.scan.readLabel}
+          </Button>
           <Button variant="ghost" size="l" fullWidth onClick={() => navigate('/personnel/home')}>
             {t.common.cancel}
           </Button>
         </div>
       </aside>
+
+      <LabelMatchModal
+        open={Boolean(label)}
+        step={label?.step}
+        matches={label?.matches}
+        message={label?.message}
+        strings={t.label}
+        lookAlikeLabel={t.status.lookalike}
+        cancelLabel={t.common.cancel}
+        onPick={pickMatch}
+        onRetry={startReading}
+        onCancel={closeLabel}
+      />
+      <LookAlikeModal
+        open={Boolean(lookAlike)}
+        scanned={lookAlike?.medicine}
+        confuseWith={lookAlike?.confuseWith}
+        strings={t.modals.lookAlike}
+        cancelLabel={t.common.cancel}
+        onCancel={() => {
+          setLookAlike(null)
+          paused.current = false
+        }}
+        onConfirm={() => openMedicine(lookAlike.medicine.id)}
+      />
     </div>
   )
 }

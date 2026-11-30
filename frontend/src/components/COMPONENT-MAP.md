@@ -45,7 +45,8 @@ Kiosk parts use size **L/XL** (≥ 64 px targets); admin parts use **M/S** (≥ 
 | 1 | Sleep (`/personnel/sleep`) | Mascot(sleeping), Button(primary L), PowerIndicator |
 | 2 | Welcome (`/personnel/welcome`) | Mascot(hello), ActionCard(s) × 3 |
 | 3 | Home (`/personnel/home`) | KioskTopBar, Mascot(ask), ActionCard(primary L + secondary L × 2) |
-| 4 | Scan (`/personnel/scan`) | KioskTopBar, CameraViewfinder, ScanProgress, Button(primary L, ghost L) |
+| 4 | Scan (`/personnel/scan`) | KioskTopBar, CameraViewfinder, ScanProgress, InlineAlert(error), Button(primary L, ghost L × 2) |
+| 4a | Scan + read label (OCR)\*\*\* | Modal/LabelMatch → SearchResultRow × ≤3, StatusChip; then Modal/LookAlike for look-alikes |
 | 5 | Scan results (`/personnel/results`) | KioskTopBar, StatusChip(s), ResultCard × n, Button(secondary L, primary L) |
 | 6 | Results + look-alike | Modal/LookAlike → CompareCard × 2, Icon, Button(ghost, primary) |
 | 7 | Medicine detail (`/personnel/medicine/:id`) | KioskTopBar, StatusChip(s), DoseChip, InlineAlert(warning), Tabs(l), AudioPlayer, Button(ghost L) |
@@ -73,6 +74,9 @@ each row (agreed with the project owner).
 
 \*\* No mockup: a full page built only from existing parts. Sections: details, kiosk visibility,
 EN/FIL/CEB text, look-alikes, barcodes.
+
+\*\*\* No mockup: "Read label instead" sits on the scan screen (agreed with the project owner); the
+suggestions modal reuses Modal + SearchResultRow, with the match % in the detail line.
 
 `StatCard` appears on the sheets but on no admin screen yet; it is built and shown in the
 component gallery (`/dev/components`) until a screen needs it.

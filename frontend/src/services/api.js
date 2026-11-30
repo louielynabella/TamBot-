@@ -48,6 +48,16 @@ export const scanFrame = async () => {
   return { frame, slots: slots.map((s) => ({ ...s, status: kioskStatus(s.medicine) })) }
 }
 
+/**
+ * Read the label held in front of the kiosk camera (OCR). Returns { text, matches: [{ medicine,
+ * confidence 0-1, matchedText }] }, best first; matches are suggestions for staff to confirm.
+ * Rejects with ApiError 503 (detail.error = ocr_engine_unavailable | camera_unavailable).
+ */
+export const readLabel = async () => {
+  const { text, matches } = await request('/api/ocr/camera', { method: 'POST' })
+  return { text, matches: matches.map((r) => ({ ...r, medicine: { ...r.medicine, kioskStatus: kioskStatus(r.medicine) } })) }
+}
+
 /** Live camera preview (MJPEG), shown with a plain <img src>. */
 export const scanPreviewUrl = `${API_URL}/api/scans/preview`
 

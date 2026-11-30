@@ -24,7 +24,7 @@ TamBot/
 │   │   ├── database.py      engine, session, Base
 │   │   ├── models.py        SQLAlchemy tables
 │   │   ├── routers/         one file per feature: health, users, scans, ocr, voice
-│   │   └── services/        hardware code: camera + scanner (real); ocr, stt, tts, power (stubs)
+│   │   └── services/        hardware code: camera, scanner, ocr (real); stt, tts, power (stubs)
 │   ├── models_data/         downloaded Vosk/Piper models (gitignored; see its README)
 │   ├── requirements.txt
 │   └── .env.example         copy to .env
@@ -51,7 +51,7 @@ Install in this order. Steps 5–8 are not needed to run the UI; do them when yo
 | 3 | React + react-router-dom | `cd frontend && npm install` (already in package.json) | same |
 | 4 | FastAPI stack | `pip install -r backend/requirements.txt` (in the venv) | same |
 | 5 | Scanning | installed by step 4. pyzbar also needs the **Visual C++ 2013 x64 runtime** (`vcredist_x64.exe` from Microsoft) | `sudo apt install libzbar0` |
-| 6 | OCR | Tesseract from the UB Mannheim installer, then `pytesseract` | `sudo apt install tesseract-ocr`, then `pytesseract` |
+| 6 | Label reading (OCR) | packages installed by step 4; install the **Tesseract** program (UB Mannheim installer, default folder) | `sudo apt install tesseract-ocr` |
 | 7 | Voice input | uncomment `vosk`, `sounddevice`; download a Vosk model | `sudo apt install libportaudio2`, then same |
 | 8 | Voice output | uncomment `piper-tts`; download a Piper voice | same |
 
@@ -147,7 +147,8 @@ npm run lint
 ```
 
 **No camera?** Set `SCANNER_FAKE=1` in `backend/.env`: the scan screen then "finds" three fixed
-sample codes (Losartan, predniSONE, one unregistered). The camera is only opened while the scan
+sample codes (Losartan, predniSONE, one unregistered), and "Read label instead" reads a fake
+"PREDNISONE 5 mg TABLET" label. The camera is only opened while the scan
 screen is showing and is released 20 s after; frames are never saved.
 
 Useful dev URLs:
@@ -172,7 +173,8 @@ Useful dev URLs:
 | `GET /api/users`, `GET /api/users/me` | list is live (DB); `me` is fake until auth |
 | `GET /api/scans/current` | live: reads EAN-13 codes in the newest camera frame (OpenCV + pyzbar) and matches each to a verified medicine (`medicine: null` = not registered); 503 `camera_unavailable` / `barcode_reader_unavailable` |
 | `GET /api/scans/preview` | live: camera preview as an MJPEG stream (`<img src>`) |
-| `POST /api/ocr` | fake (`services/ocr.py`), raw image body |
+| `POST /api/ocr` | live: upload a label photo (multipart field `image`); returns the OCR text and up to 3 suggested medicines with a 0-1 `confidence`; 422 `invalid_image`/`too_large`, 503 `ocr_engine_unavailable` |
+| `POST /api/ocr/camera` | live: same, reading the label held in front of the kiosk camera (used by the scan screen) |
 | `POST /api/voice/listen` | fake (`services/stt.py`) |
 | `POST /api/voice/speak` | fake (`services/tts.py`) |
 

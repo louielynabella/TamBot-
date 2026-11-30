@@ -14,11 +14,16 @@ python-dotenv==1.2.4
 opencv-python-headless==5.1.0.95
 pyzbar==0.1.9
 
-# --- Not installed yet: uncomment in later phases ---
+# --- Label reading / OCR (Phase 4) ---
+# pytesseract only calls the Tesseract program, which is installed separately.
+# Windows: UB Mannheim installer; Pi: `sudo apt install tesseract-ocr`.
+pytesseract==0.3.13
+# Fuzzy matching of OCR text against medicine names (tolerates misread letters).
+rapidfuzz==3.14.6
+# Lets FastAPI accept file uploads (multipart/form-data) on POST /api/ocr.
+python-multipart==0.0.34
 
-# 6. OCR (label text fallback)
-#    Needs the Tesseract engine too. Windows: UB Mannheim installer; Pi: `sudo apt install tesseract-ocr`.
-# pytesseract
+# --- Not installed yet: uncomment in later phases ---
 
 # 7. Voice input (offline speech-to-text)
 #    Needs a Vosk model in backend/models_data/ (see models_data/README.md).

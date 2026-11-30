@@ -184,3 +184,10 @@
   font-size: var(--fs-p-tiny);
   color: var(--color-text-secondary);
 }
+
+/* ---------- Label match (OCR suggestions) ---------- */
+.label-matches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
