@@ -7,6 +7,7 @@ import DeleteRecordModal from '../../components/organisms/modals/DeleteRecordMod
 import LinkCodeModal from '../../components/organisms/modals/LinkCodeModal.jsx'
 import en from '../../i18n/en.js'
 import { deleteMedicine, linkCode, listMedicineRecords } from '../../services/api.js'
+import { formatDate, timeAgo } from '../../services/format.js'
 import './admin.css'
 
 const t = en
@@ -35,7 +36,7 @@ export default function MedicineRecordsPage() {
     { key: 'strength', header: r.cols.strength, render: (rec) => `${rec.strength} · ${rec.form}` },
     { key: 'status', header: r.cols.status, render: recordChip },
     { key: 'codes', header: r.cols.codes, render: (rec) => rec.codes.length },
-    { key: 'verified', header: r.cols.verified, render: (rec) => rec.verifiedOn ?? '—' },
+    { key: 'verified', header: r.cols.verified, render: (rec) => formatDate(rec.verifiedOn) ?? '—' },
     {
       key: 'actions',
       header: <span className="visually-hidden">{r.cols.actions}</span>,
@@ -56,7 +57,7 @@ export default function MedicineRecordsPage() {
 
   return (
     <>
-      <AdminHeader title={t.admin.nav.medicines} subtitle={r.subtitle(data.total, data.lastEdited)}>
+      <AdminHeader title={t.admin.nav.medicines} subtitle={r.subtitle(data.total, timeAgo(data.lastEdited) ?? '—')}>
         {/* TODO: Export and Add medicine need their own screens/mockups */}
         <Button variant="ghost" size="s" icon="download">{r.export}</Button>
         <Button variant="primary" size="s" icon="plus">{r.add}</Button>

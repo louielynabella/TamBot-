@@ -26,9 +26,10 @@ def scan_frame() -> list[dict]:
       - pyzbar.decode(frame), keep EAN-13 only, sort left-to-right, cap at MAX_SLOTS
       - convert pixel rects to % of frame width/height
     """
+    # Fake frame: two seeded codes (Losartan, predniSONE) and one that isn't registered.
     fake = [
-        DetectedCode(1, "4800123456701", {"x": 8, "y": 14, "w": 30, "h": 30}),
-        DetectedCode(2, "4800123456718", {"x": 34, "y": 44, "w": 30, "h": 32}),
-        DetectedCode(3, "8901234567890", {"x": 66, "y": 10, "w": 26, "h": 30}),
+        DetectedCode(1, "4801234000011", {"x": 8, "y": 14, "w": 30, "h": 30}),
+        DetectedCode(2, "4801234000035", {"x": 34, "y": 44, "w": 30, "h": 32}),
+        DetectedCode(3, "4809999000017", {"x": 66, "y": 10, "w": 26, "h": 30}),
     ]
     return [asdict(d) for d in fake[:MAX_SLOTS]]

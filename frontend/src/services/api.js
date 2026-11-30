@@ -1,22 +1,32 @@
 // Every backend call goes through this file so pages never build URLs themselves.
-// Feature calls return mock data for now; each says which backend route will replace it.
-import { adminUser, medicines, scanSession, voiceResult } from './mockData.js'
+// Medicine data is live (backend SQLite). Calls still marked "mock" are replaced in later phases.
+import { adminUser, voiceResult } from './mockData.js'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+
+/** Error with the HTTP status attached, so callers can tell "not found" (404) from "server down". */
+export class ApiError extends Error {
+  constructor(message, status, detail) {
+    super(message)
+    this.status = status
+    this.detail = detail
+  }
+}
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_URL}${path}`, {
     headers: { 'Content-Type': 'application/json', ...options.headers },
     ...options,
   })
-  if (!res.ok) throw new Error(`${options.method ?? 'GET'} ${path} failed: ${res.status}`)
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new ApiError(`${options.method ?? 'GET'} ${path} failed: ${res.status}`, res.status, body.detail)
+  }
   return res.json()
 }
 
 // Small delay so loading states are visible during development.
 const mock = (value, ms = 150) => new Promise((resolve) => setTimeout(() => resolve(structuredClone(value)), ms))
-
-const byId = (id) => medicines.find((m) => m.id === id)
 
 /** Kiosk status for one medicine record: look-alike beats verified because it needs a check. */
 export function kioskStatus(medicine) {
@@ -24,48 +34,50 @@ export function kioskStatus(medicine) {
   return medicine.lookAlikeIds.length ? 'lookalike' : 'verified'
 }
 
-// ---------- Live ----------
+// ---------- System ----------
 export const getHealth = () => request('/api/health')
 
-// ---------- Kiosk (mock) ----------
+// ---------- Kiosk ----------
 
-/** TODO(backend): GET /api/scans/current, fed by services/scanner.py. */
-export const getScanSession = () =>
-  mock(
-    scanSession.map((s) => {
-      const medicine = byId(s.medicineId) ?? null
-      return { ...s, medicine, status: kioskStatus(medicine) }
-    }),
-  )
-
-/** TODO(backend): GET /api/medicines/{id} */
-export const getMedicine = (id) => {
-  const medicine = byId(id)
-  if (!medicine) return Promise.reject(new Error(`No medicine ${id}`))
-  return mock({ ...medicine, lookAlikes: medicine.lookAlikeIds.map(byId), status: kioskStatus(medicine) })
+/** Codes in the current camera frame, each with its medicine (or null = not registered). */
+export const getScanSession = async () => {
+  const { slots } = await request('/api/scans/current')
+  return slots.map((s) => ({ ...s, status: kioskStatus(s.medicine) }))
 }
 
-/** TODO(backend): GET /api/medicines?q= (kiosk shows verified records only). */
-export const searchMedicines = (query) => {
-  const q = query.trim().toLowerCase()
-  if (!q) return mock([], 0)
-  return mock(
-    medicines
-      .filter((m) => m.status === 'verified' && m.name.toLowerCase().includes(q))
-      .map((m) => ({ ...m, kioskStatus: kioskStatus(m) })),
-    0,
-  )
+/** One verified medicine with its explanation in `lang` (falls back to English per field). */
+export const getMedicine = (id, lang = 'en') => request(`/api/medicines/${encodeURIComponent(id)}?lang=${lang}`)
+
+/** Medicine for a scanned/typed barcode. Rejects with ApiError status 404 if not registered. */
+export const getMedicineByBarcode = (code, lang = 'en') =>
+  request(`/api/medicines/barcode/${encodeURIComponent(code)}?lang=${lang}`)
+
+/** Verified medicines whose name contains `query`. Empty query returns nothing (search screen starts blank). */
+export const searchMedicines = async (query) => {
+  const q = query.trim()
+  if (!q) return []
+  const rows = await request(`/api/medicines?q=${encodeURIComponent(q)}`)
+  return rows.map((m) => ({ ...m, kioskStatus: kioskStatus(m) }))
 }
 
-/** TODO(backend): POST /api/voice/listen, fed by services/stt.py (Vosk). */
-export const listenForMedicine = () =>
-  mock({ heard: voiceResult.heard, medicine: byId(voiceResult.medicineId), soundsLike: byId(voiceResult.soundsLikeId) }, 2500)
+/**
+ * MOCK until the voice-input phase (POST /api/voice/listen, Vosk).
+ * The transcript is fake, but the medicines it resolves to come from the real database.
+ */
+export const listenForMedicine = async () => {
+  await mock(null, 2500) // stands in for the time spent listening
+  const [match] = await searchMedicines(voiceResult.searchFor)
+  if (!match) return { heard: voiceResult.heard, medicine: null, soundsLike: null }
+  const medicine = await getMedicine(match.id)
+  const soundsLike = medicine.lookAlikes.find((l) => l.kind !== 'look') ?? null
+  return { heard: voiceResult.heard, medicine, soundsLike }
+}
 
-/** TODO(backend): POST /api/voice/speak, fed by services/tts.py (Piper). Returns clip length in seconds. */
+/** MOCK until the voice-output phase (POST /api/voice/speak, Piper). Returns clip length in seconds. */
 export const readAloud = (medicineId) => mock({ medicineId, duration: 40 })
 
 /**
- * TODO(backend): GET /api/health/power (Pi UPS HAT).
+ * MOCK until the Pi deployment phase (GET /api/health/power, UPS HAT).
  * Dev aid: add ?battery=6 (or ?plugged=1) to the URL to try the low/critical states.
  */
 export const getPowerStatus = () => {
@@ -74,25 +86,16 @@ export const getPowerStatus = () => {
   return mock({ pluggedIn: params.has('plugged'), percent, minutesLeft: Math.max(1, Math.round(percent * 0.8)) }, 0)
 }
 
-// ---------- Admin (mock) ----------
+// ---------- Admin ----------
 
-/** TODO(backend): GET /api/admin/medicines */
-export const listMedicineRecords = () => mock({ records: medicines, total: medicines.length, lastEdited: '2 h ago' })
+/** All records, drafts included: { records, total, lastEdited (ISO) }. */
+export const listMedicineRecords = () => request('/api/admin/medicines')
 
-/** TODO(backend): DELETE /api/admin/medicines/{id} */
-export const deleteMedicine = (id) => {
-  const i = medicines.findIndex((m) => m.id === id)
-  if (i >= 0) medicines.splice(i, 1)
-  return mock({ ok: true })
-}
+/** MOCK until the admin phase (DELETE /api/admin/medicines/{id}). Does nothing yet. */
+export const deleteMedicine = () => mock({ ok: true })
 
-/** TODO(backend): POST /api/admin/medicines/{id}/codes (rejects duplicates). */
-export const linkCode = (id, code) => {
-  const taken = medicines.some((m) => m.codes.includes(code))
-  if (taken) return Promise.reject(new Error('duplicate'))
-  byId(id)?.codes.push(code)
-  return mock({ ok: true })
-}
+/** MOCK until the admin phase (POST /api/admin/medicines/{id}/codes). Does nothing yet. */
+export const linkCode = () => mock({ ok: true })
 
-/** TODO(backend): real auth. Returns the signed-in admin. */
+/** MOCK until sign-in exists. Returns the signed-in admin. */
 export const getCurrentAdmin = () => mock(adminUser, 0)

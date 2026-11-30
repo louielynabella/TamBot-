@@ -60,6 +60,8 @@ const en = {
     generic: (g) => `Generic · ${g}`,
     confuseWith: (name) => `Not to be confused with ${name}`,
     tabs: { uses: 'Uses', precautions: 'Precautions', sideEffects: 'Side effects', storage: 'Storage' },
+    howToTake: 'How to take',
+    loadError: "This medicine couldn't be loaded. Please go back and try again.",
     photo: 'Product photo',
     barcode: (c) => `Barcode ${c}`,
     verifiedBy: (date, by) => `Verified ${date} · ${by}`,

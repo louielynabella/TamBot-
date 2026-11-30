@@ -67,6 +67,7 @@ py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 copy .env.example .env
+python -m app.seed        # sample medicines (creates backend/tambot.db)
 
 # Frontend (new terminal)
 cd frontend
@@ -87,6 +88,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+python -m app.seed
 ```
 
 For the frontend, either install Node LTS on the Pi and follow the frontend steps below, or
@@ -116,6 +118,12 @@ uvicorn app.main:app --reload --port 8000
 You should see `Uvicorn running on http://127.0.0.1:8000`. Check it at
 http://localhost:8000/api/health (expect `{"status":"ok",...}`); API docs are at
 http://localhost:8000/docs. `--reload` restarts the server when you save a Python file.
+On Windows the reload sometimes stops at `Reloading...` and keeps serving the old code;
+if a change doesn't show up, press Ctrl+C and start it again.
+
+**Sample data:** `python -m app.seed` adds 11 sample medicines (10 verified, 1 draft) once.
+`python -m app.seed --reset` wipes the medicine tables and seeds again. The text is general
+sample information for testing, **not** pharmacy-verified content.
 
 If PowerShell refuses to run `Activate.ps1`, run once:
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
@@ -151,14 +159,23 @@ Useful dev URLs:
 |---|---|
 | `GET /api/health` | live |
 | `GET /api/health/power` | fake (UPS HAT not chosen) |
+| `GET /api/medicines?q=` | live: verified medicines, name search |
+| `GET /api/medicines/{id}?lang=en|fil|ceb` | live: one medicine + explanation (falls back to English) |
+| `GET /api/medicines/barcode/{code}` | live: 404 `not_found` if no verified medicine has that code |
+| `GET /api/admin/medicines` | live: all records, drafts included |
 | `GET /api/users`, `GET /api/users/me` | list is live (DB); `me` is fake until auth |
-| `GET /api/scans/current` | fake (`services/scanner.py`) |
+| `GET /api/scans/current` | fake camera frame (`services/scanner.py`), codes matched against the DB |
 | `POST /api/ocr` | fake (`services/ocr.py`), raw image body |
 | `POST /api/voice/listen` | fake (`services/stt.py`) |
 | `POST /api/voice/speak` | fake (`services/tts.py`) |
 
-Medicine record routes (`/api/medicines`, `/api/admin/medicines`) are still mocked in
-`frontend/src/services/api.js`; each mock has a `TODO(backend)` naming its route.
+Still mocked in `frontend/src/services/api.js` (each says which phase replaces it): voice
+listen/speak, power status, admin delete/link code, and the signed-in admin.
+
+### Database tables
+
+`medicines` (one product), `medicine_texts` (its explanation per language), `medicine_codes`
+(barcodes, unique across all medicines), `look_alike_pairs`, `users`. No patient data is stored.
 
 ## Rules for contributors
 
