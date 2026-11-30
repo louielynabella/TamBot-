@@ -1,0 +1,44 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Local data ---
+*.db
+*.sqlite3
+
+# --- ML / voice model files (large, downloaded separately; see README) ---
+backend/models_data/*
+!backend/models_data/README.md
+*.onnx
+*.onnx.json
+*.traineddata
+
+# --- Node ---
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+
+# --- Editors / OS ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Logs ---
+*.log

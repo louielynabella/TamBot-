@@ -1,0 +1,54 @@
+/* Phase 1 base only. Phase 2 adds tokens.css and replaces these literal values with tokens. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+  background: #f4f7f6;
+  color: #0f2724;
+}
+
+.layout__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-bottom: 1px solid #d3dedb;
+}
+
+.layout__main {
+  padding: 24px;
+}
+
+.layout--admin {
+  display: grid;
+  grid-template-columns: 264px 1fr;
+  min-height: 100vh;
+}
+
+.layout__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: #0f2724;
+  color: #fff;
+}
+
+.layout__sidebar a {
+  color: inherit;
+}
+
+.health {
+  color: #0e7a3e;
+}
+
+.health--down {
+  color: #b42318;
+}

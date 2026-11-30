@@ -1,0 +1,8 @@
+# Target: Python 3.11 (matches Raspberry Pi OS Bookworm). Create the venv with that version.
+# Direct dependencies only, pinned; pip resolves the rest.
+
+# --- Web API ---
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+sqlalchemy==2.1.9
+python-dotenv==1.2.4
