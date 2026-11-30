@@ -23,6 +23,10 @@ rapidfuzz==3.14.6
 # Lets FastAPI accept file uploads (multipart/form-data) on POST /api/ocr.
 python-multipart==0.0.34
 
+# --- Read aloud / text-to-speech (Phase 5) ---
+# Offline neural voices; pulls in onnxruntime. Needs a voice in backend/models_data/.
+piper-tts==1.8.0
+
 # --- Not installed yet: uncomment in later phases ---
 
 # 7. Voice input (offline speech-to-text)
@@ -31,6 +35,3 @@ python-multipart==0.0.34
 # vosk
 # sounddevice
 
-# 8. Voice output (offline text-to-speech)
-#    Needs a Piper .onnx voice + its .onnx.json in backend/models_data/.
-# piper-tts

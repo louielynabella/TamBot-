@@ -8,7 +8,7 @@ import Tabs from '../../components/atoms/Tabs.jsx'
 import AudioPlayer from '../../components/molecules/AudioPlayer.jsx'
 import InlineAlert from '../../components/molecules/InlineAlert.jsx'
 import { useKiosk } from '../../layouts/KioskContext.jsx'
-import { getMedicine, readAloud } from '../../services/api.js'
+import { getMedicine, readAloudUrl } from '../../services/api.js'
 import { formatDate } from '../../services/format.js'
 import './personnel.css'
 
@@ -24,8 +24,10 @@ export default function MedicinePage() {
   const [failedKey, setFailedKey] = useState(null)
   const requestKey = `${id}:${language}`
   const [tab, setTab] = useState('precautions')
-  const [audio, setAudio] = useState({ playing: false, elapsed: 0, duration: 0 })
-  const timer = useRef(null)
+  // Read aloud. status: idle | loading | playing | paused | error. `key` ties it to one medicine +
+  // language, so switching either shows the idle state without an extra effect.
+  const [audio, setAudio] = useState({ key: null, status: 'idle', elapsed: 0, duration: 0 })
+  const player = useRef(null) // the <audio> element (created on first play)
 
   // Re-fetch when the language changes so the explanation switches too.
   useEffect(() => {
@@ -38,27 +40,52 @@ export default function MedicinePage() {
     }
   }, [id, language])
 
-  const stop = () => {
-    clearInterval(timer.current)
-    setAudio({ playing: false, elapsed: 0, duration: 0 })
+  // Silence the clip when the medicine or language changes, and when leaving the page.
+  useEffect(
+    () => () => {
+      player.current?.pause()
+      player.current = null
+    },
+    [id, language],
+  )
+
+  const update = (changes) => setAudio((a) => ({ ...a, ...changes }))
+
+  const play = () => {
+    let el = player.current
+    if (!el) {
+      // The backend makes the WAV with Piper (a few seconds the first time, then cached).
+      el = new Audio(readAloudUrl(id, language))
+      el.addEventListener('loadedmetadata', () => update({ duration: el.duration }))
+      el.addEventListener('timeupdate', () => update({ elapsed: el.currentTime }))
+      el.addEventListener('playing', () => update({ status: 'playing' }))
+      el.addEventListener('ended', () => {
+        el.currentTime = 0
+        update({ status: 'idle', elapsed: 0 })
+      })
+      el.addEventListener('error', () => {
+        player.current = null // the next tap starts a fresh request
+        update({ status: 'error' })
+      })
+      player.current = el
+      setAudio({ key: requestKey, status: 'loading', elapsed: 0, duration: 0 })
+    } else {
+      update({ status: 'playing' }) // resume after pause
+    }
+    el.play().catch(() => {}) // a failed load is reported by the 'error' event above
   }
 
-  useEffect(() => () => clearInterval(timer.current), [])
+  const pause = () => {
+    player.current?.pause()
+    update({ status: 'paused' })
+  }
 
-  // TODO(tts): play the real clip from /api/voice/speak; this only simulates progress.
-  const play = async () => {
-    const { duration } = await readAloud(id)
-    setAudio({ playing: true, elapsed: 0, duration })
-    clearInterval(timer.current)
-    timer.current = setInterval(() => {
-      setAudio((a) => {
-        if (a.elapsed + 1 >= a.duration) {
-          clearInterval(timer.current)
-          return { playing: false, elapsed: 0, duration: 0 }
-        }
-        return { ...a, elapsed: a.elapsed + 1 }
-      })
-    }, 1000)
+  const stop = () => {
+    if (player.current) {
+      player.current.pause()
+      player.current.currentTime = 0
+    }
+    update({ status: 'idle', elapsed: 0 })
   }
 
   if (failedKey === requestKey) {
@@ -75,7 +102,13 @@ export default function MedicinePage() {
 
   const lookAlike = medicine.lookAlikes[0]
   const fromResults = state?.from === 'results'
-  const audioLabels = { ...t.medicine.audio, description: null }
+  const sound = audio.key === requestKey ? audio : { status: 'idle', elapsed: 0, duration: 0 }
+  const busy = sound.status === 'loading' || sound.status === 'playing' // show the progress bar
+  const audioLabels = {
+    ...t.medicine.audio,
+    description: null,
+    playing: sound.status === 'loading' ? t.medicine.audio.preparing : t.medicine.audio.playing,
+  }
 
   return (
     <div className="kiosk-page medicine">
@@ -116,9 +149,8 @@ export default function MedicinePage() {
             ))}
           </ul>
         </div>
-        {audio.playing && (
-          <AudioPlayer playing elapsed={audio.elapsed} duration={audio.duration} labels={audioLabels} onPause={stop} onStop={stop} />
-        )}
+        {busy && <AudioPlayer playing elapsed={sound.elapsed} duration={sound.duration} labels={audioLabels} onPause={pause} onStop={stop} />}
+        {sound.status === 'error' && <InlineAlert tone="warning" size="s" title={t.medicine.audio.error} />}
       </div>
 
       <aside className="medicine__side">
@@ -132,7 +164,7 @@ export default function MedicinePage() {
           {t.medicine.verifiedBy(formatDate(medicine.verifiedOn), medicine.verifiedBy)}
         </p>
         <div className="medicine__side-actions">
-          {!audio.playing && <AudioPlayer playing={false} labels={audioLabels} onPlay={play} />}
+          {!busy && <AudioPlayer playing={false} labels={audioLabels} onPlay={play} />}
           <Button variant="ghost" size="l" icon="back" fullWidth onClick={() => (fromResults ? navigate('/personnel/results') : navigate(-1))}>
             {fromResults ? t.medicine.back : t.medicine.backGeneric}
           </Button>

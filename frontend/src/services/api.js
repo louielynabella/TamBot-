@@ -89,8 +89,11 @@ export const listenForMedicine = async () => {
   return { heard: voiceResult.heard, medicine, soundsLike }
 }
 
-/** MOCK until the voice-output phase (POST /api/voice/speak, Piper). Returns clip length in seconds. */
-export const readAloud = (medicineId) => mock({ medicineId, duration: 40 })
+/**
+ * URL of a medicine's explanation as speech (WAV made offline by Piper), for an <audio> element.
+ * Languages without a Piper voice are read in English.
+ */
+export const readAloudUrl = (medicineId, lang = 'en') => `${API_URL}/api/voice/medicines/${encodeURIComponent(medicineId)}?lang=${lang}`
 
 /**
  * MOCK until the Pi deployment phase (GET /api/health/power, UPS HAT).

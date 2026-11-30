@@ -93,8 +93,10 @@ const en = {
       read: 'Read aloud',
       description: 'Reads the medicine name, dose and warnings',
       playing: 'Reading aloud…',
+      preparing: 'Preparing the voice…',
       pause: 'Pause',
       stop: 'Stop',
+      error: 'Read aloud is not working right now. Ask the admin to check the speaker voice.',
     },
   },
   search: {

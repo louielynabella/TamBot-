@@ -24,7 +24,7 @@ TamBot/
 │   │   ├── database.py      engine, session, Base
 │   │   ├── models.py        SQLAlchemy tables
 │   │   ├── routers/         one file per feature: health, users, scans, ocr, voice
-│   │   └── services/        hardware code: camera, scanner, ocr (real); stt, tts, power (stubs)
+│   │   └── services/        hardware code: camera, scanner, ocr, tts (real); stt, power (stubs)
 │   ├── models_data/         downloaded Vosk/Piper models (gitignored; see its README)
 │   ├── requirements.txt
 │   └── .env.example         copy to .env
@@ -53,7 +53,7 @@ Install in this order. Steps 5–8 are not needed to run the UI; do them when yo
 | 5 | Scanning | installed by step 4. pyzbar also needs the **Visual C++ 2013 x64 runtime** (`vcredist_x64.exe` from Microsoft) | `sudo apt install libzbar0` |
 | 6 | Label reading (OCR) | packages installed by step 4; install the **Tesseract** program (UB Mannheim installer, default folder) | `sudo apt install tesseract-ocr` |
 | 7 | Voice input | uncomment `vosk`, `sounddevice`; download a Vosk model | `sudo apt install libportaudio2`, then same |
-| 8 | Voice output | uncomment `piper-tts`; download a Piper voice | same |
+| 8 | Read aloud (Piper) | installed by step 4; download the voice into `backend/models_data/` | same |
 
 Model downloads: see [backend/models_data/README.md](backend/models_data/README.md).
 After uncommenting a block in `requirements.txt`, re-run `pip install -r requirements.txt`.
@@ -176,10 +176,11 @@ Useful dev URLs:
 | `POST /api/ocr` | live: upload a label photo (multipart field `image`); returns the OCR text and up to 3 suggested medicines with a 0-1 `confidence`; 422 `invalid_image`/`too_large`, 503 `ocr_engine_unavailable` |
 | `POST /api/ocr/camera` | live: same, reading the label held in front of the kiosk camera (used by the scan screen) |
 | `POST /api/voice/listen` | fake (`services/stt.py`) |
-| `POST /api/voice/speak` | fake (`services/tts.py`) |
+| `GET /api/voice/medicines/{id}?lang=` | live: the medicine's explanation as speech (`audio/wav`, Piper, cached); languages without a voice are read in English (`Content-Language` says which); 503 `voice_missing` |
+| `POST /api/voice/speak` | live: any text as speech (`audio/wav`), for trying voices |
 
 Still mocked in `frontend/src/services/api.js` (each says which phase replaces it): voice
-listen/speak, power status, and the signed-in admin. Admin routes have no sign-in yet.
+listen, power status, and the signed-in admin. Admin routes have no sign-in yet.
 
 ### Database tables
 
