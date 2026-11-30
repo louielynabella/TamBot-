@@ -94,21 +94,47 @@ run `npm run build` on your PC and copy `frontend/dist/` to the Pi.
 
 ## Run
 
-**Backend** (from `backend/`, venv active):
+Do the setup above once. After that, every time you work on TamBot, open **two terminals**
+in the repo folder: one for the backend, one for the frontend. Leave both running.
 
-```bash
+**Terminal 1: backend** (API on port 8000)
+
+```powershell
+# Windows (PowerShell)
+cd backend
+.venv\Scripts\Activate.ps1
 uvicorn app.main:app --reload --port 8000
 ```
 
-API docs: http://localhost:8000/docs · health check: http://localhost:8000/api/health
+```bash
+# Raspberry Pi / Linux / macOS
+cd backend
+source .venv/bin/activate
+uvicorn app.main:app --reload --port 8000
+```
 
-On the Pi, drop `--reload` and add `--host 0.0.0.0` only if another device needs to reach it.
+You should see `Uvicorn running on http://127.0.0.1:8000`. Check it at
+http://localhost:8000/api/health (expect `{"status":"ok",...}`); API docs are at
+http://localhost:8000/docs. `--reload` restarts the server when you save a Python file.
 
-**Frontend** (from `frontend/`):
+If PowerShell refuses to run `Activate.ps1`, run once:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+**Terminal 2: frontend** (UI on port 5173)
 
 ```bash
-npm run dev        # http://localhost:5173
-npm run build      # production build into dist/
+cd frontend
+npm run dev
+```
+
+Open http://localhost:5173. Vite reloads the page when you save a frontend file.
+
+Stop either server with **Ctrl+C**.
+
+Other frontend commands:
+
+```bash
+npm run build      # production build into frontend/dist/
 npm run lint
 ```
 

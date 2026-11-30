@@ -1,0 +1,22 @@
+# Store and check out text files with LF, even on Windows, so scripts run as-is on the Pi
+# (a CRLF in a shell script or systemd unit breaks it). Overrides core.autocrlf.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF.
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# Binary: never touch.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf  binary
+*.onnx binary
+*.db   binary
+*.wav  binary
