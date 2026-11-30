@@ -6,10 +6,14 @@ import KioskTopBar from '../components/organisms/KioskTopBar.jsx'
 import BatteryModal from '../components/organisms/modals/BatteryModal.jsx'
 import LanguageModal from '../components/organisms/modals/LanguageModal.jsx'
 import StillThereModal from '../components/organisms/modals/StillThereModal.jsx'
+import VoiceConfirmModal from '../components/organisms/modals/VoiceConfirmModal.jsx'
+import VoiceHelpModal from '../components/organisms/modals/VoiceHelpModal.jsx'
+import VoiceListeningModal from '../components/organisms/modals/VoiceListeningModal.jsx'
 import { LANGUAGES, getStrings } from '../i18n/index.js'
 import { getPowerStatus } from '../services/api.js'
 import { KioskContext } from './KioskContext.jsx'
 import useIdleCountdown from './useIdleCountdown.js'
+import useVoiceCommands from './useVoiceCommands.js'
 import './PersonnelLayout.css'
 
 const IDLE_SECONDS = 60
@@ -50,7 +54,12 @@ export default function PersonnelLayout() {
   })
 
   const critical = powerLevel(power) === 'critical'
-  const ctx = useMemo(() => ({ t, language, setLanguage, power }), [t, language, setLanguage, power])
+  const voice = useVoiceCommands({ navigate, t })
+  // Pages start voice with startVoice() and register their commands with setVoiceHandlers().
+  const ctx = useMemo(
+    () => ({ t, language, setLanguage, power, startVoice: voice.start, setVoiceHandlers: voice.setHandlers }),
+    [t, language, setLanguage, power, voice.start, voice.setHandlers],
+  )
 
   const screenTitle = {
     scan: t.scan.screen,
@@ -74,6 +83,7 @@ export default function PersonnelLayout() {
             brand={t.brand}
             screenTitle={screenTitle}
             home={screen !== 'home' ? { label: t.common.home, onClick: () => navigate('/personnel/home') } : null}
+            voice={{ label: t.common.voice, onClick: voice.start }}
             language={{
               code: LANGUAGES.find((l) => l.code === language).short,
               label: t.common.language,
@@ -86,6 +96,24 @@ export default function PersonnelLayout() {
           <Outlet />
         </main>
 
+        <VoiceListeningModal open={voice.voice.step === 'listening'} strings={t.modals.listening} cancelLabel={t.common.cancel} onCancel={voice.cancel} />
+        <VoiceConfirmModal
+          open={voice.voice.step === 'confirm' || voice.voice.step === 'message'}
+          heard={voice.voice.heard}
+          medicine={voice.voice.step === 'confirm' ? voice.voice.medicine : null}
+          soundsLike={voice.voice.soundsLike}
+          title={voice.voice.title}
+          message={voice.voice.message}
+          strings={t.modals.voiceConfirm}
+          closeLabel={t.common.close}
+          onRetry={voice.start}
+          onClose={voice.close}
+          onConfirm={() => {
+            voice.close()
+            navigate(`/personnel/medicine/${voice.voice.medicine.id}`, { state: { from: 'voice' } })
+          }}
+        />
+        <VoiceHelpModal open={voice.voice.step === 'help'} strings={t.voice.help} okLabel={t.common.ok} onOk={voice.close} />
         <LanguageModal
           open={languageOpen}
           languages={LANGUAGES}

@@ -7,8 +7,10 @@ import './KioskTopBar.css'
 /**
  * Kiosk top bar (design/07). Home screen: brand + language + power.
  * Inner screens add the screen title and a Home button.
+ * `voice` ({ label, onClick }) adds a mic button for voice commands on every screen
+ * (not in the mockup; agreed with the project owner).
  */
-export default function KioskTopBar({ brand, screenTitle, home, language, power }) {
+export default function KioskTopBar({ brand, screenTitle, home, voice, language, power }) {
   return (
     <header className="kiosk-bar">
       <div className="kiosk-bar__brand">
@@ -19,6 +21,11 @@ export default function KioskTopBar({ brand, screenTitle, home, language, power 
         {screenTitle && <span className="kiosk-bar__screen">{screenTitle}</span>}
       </div>
       <div className="kiosk-bar__tools">
+        {voice && (
+          <Button variant="ghost" size="m" icon="mic" onClick={voice.onClick}>
+            {voice.label}
+          </Button>
+        )}
         {home && (
           <Button variant="ghost" size="m" icon="home" onClick={home.onClick}>
             {home.label}

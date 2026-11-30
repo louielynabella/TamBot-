@@ -12,6 +12,8 @@ const en = {
     battery: (p) => `Battery ${p}%`,
     language: 'Change language',
     keyboard: 'Keyboard',
+    voice: 'Voice',
+    close: 'Close',
   },
   status: {
     verified: 'Verified',
@@ -38,7 +40,7 @@ const en = {
     search: 'Search by name',
     searchSub: 'Type it on the keyboard',
     voice: 'Ask by voice',
-    voiceSub: 'English, Filipino or Cebuano',
+    voiceSub: 'Say a medicine name (English)',
   },
   scan: {
     screen: 'Scan',
@@ -99,6 +101,32 @@ const en = {
       error: 'Read aloud is not working right now. Ask the admin to check the speaker voice.',
     },
   },
+  voice: {
+    notHeard: 'I didn’t hear anything',
+    notHeardHint: 'Speak after the Listening screen opens, close to the kiosk.',
+    notUnderstood: 'Sorry, I didn’t understand',
+    notUnderstoodHint: (heard) => `I heard “${heard}”. Say a medicine name, or say “help”.`,
+    readAgainTitle: 'Nothing to read yet',
+    readAgainHint: 'Open a medicine first, then say “read again”.',
+    failed: 'Voice is not working',
+    errors: {
+      voice_model_missing: 'Voice commands are not set up on this kiosk. Ask the admin.',
+      microphone_unavailable: 'Microphone not found. Check that it is plugged in.',
+      busy: 'TamBot is still listening. Try again in a moment.',
+      failed: 'Cannot reach TamBot. Try again.',
+    },
+    help: {
+      title: 'What you can say',
+      description: 'Tap Voice, then speak in English.',
+      commands: [
+        ['A medicine name', '“losartan” or “what is metformin for”'],
+        ['“Scan”', 'Scan medicine packages'],
+        ['“Read again”', 'Read the open medicine aloud from the start'],
+        ['“Go back”', 'Back to the previous screen'],
+        ['“Help”', 'Show this list'],
+      ],
+    },
+  },
   search: {
     screen: 'Search',
     placeholder: 'Type a medicine name',
@@ -121,7 +149,7 @@ const en = {
       advice: 'Ask Pharmacy before using this product.',
       search: 'Search by name',
     },
-    listening: { title: 'Listening…', description: 'Say the medicine name' },
+    listening: { title: 'Listening…', description: 'Say a medicine name, or say “help”' },
     voiceConfirm: {
       title: 'Did you mean',
       soundsLike: (name) => `Sounds like ${name}`,

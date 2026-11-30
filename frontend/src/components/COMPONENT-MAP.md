@@ -30,7 +30,7 @@ Kiosk parts use size **L/XL** (≥ 64 px targets); admin parts use **M/S** (≥ 
 | Molecule | `ChoiceRow` | selected · default (language list) | 08 |
 | Molecule | `CompareCard` | scanned · confuse-with (look-alike modal) | 08 |
 | Molecule | `ScanProgress` | count + dots (scan screen) | 10 |
-| Organism | `KioskTopBar` | home · inner · low battery | 07 |
+| Organism | `KioskTopBar` | home · inner · low battery; Voice (mic) button on every screen | 07 |
 | Organism | `Modal` | base; 9 variants in `organisms/modals/` | 08 |
 | Organism | `OnScreenKeyboard` | docked, full width | 07 |
 | Organism | `CameraViewfinder` | up to 5 detected slots; optional `aspect` fits preview + boxes to the camera frame | 07 |
@@ -55,6 +55,8 @@ Kiosk parts use size **L/XL** (≥ 64 px targets); admin parts use **M/S** (≥ 
 | 10 | Search (`/personnel/search`) | KioskTopBar, Input(l), SearchResultRow × n, StatusChip(s), OnScreenKeyboard → KeyboardKey |
 | 11 | Home + voice listening | Modal/VoiceListening → Button(ghost) |
 | 12 | Home + voice confirm | Modal/VoiceConfirm → DoseChip, StatusChip, Button(ghost, primary) |
+| 12a | Voice: not understood / error\*\*\*\* | Modal/VoiceConfirm without a medicine → Button(ghost, primary) |
+| 12b | Voice: help\*\*\*\* | Modal/VoiceHelp → list of commands, Button(primary) |
 | 13 | Home + language | Modal/Language → ChoiceRow × 3, Button(primary) |
 | 14 | Medicine + still there? | Modal/StillThere → Button(ghost, primary) |
 | 15 | Home + battery critical | Modal/BatteryCritical → Mascot(lowBattery), Button(primary) |
@@ -77,6 +79,9 @@ EN/FIL/CEB text, look-alikes, barcodes.
 
 \*\*\* No mockup: "Read label instead" sits on the scan screen (agreed with the project owner); the
 suggestions modal reuses Modal + SearchResultRow, with the match % in the detail line.
+
+\*\*\*\* No mockup. Voice runs from the top-bar **Voice** button on every kiosk screen and from the
+Home card (agreed with the project owner); listening, confirm and help modals live in PersonnelLayout.
 
 `StatCard` appears on the sheets but on no admin screen yet; it is built and shown in the
 component gallery (`/dev/components`) until a screen needs it.

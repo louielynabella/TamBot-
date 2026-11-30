@@ -24,7 +24,7 @@ TamBot/
 │   │   ├── database.py      engine, session, Base
 │   │   ├── models.py        SQLAlchemy tables
 │   │   ├── routers/         one file per feature: health, users, scans, ocr, voice
-│   │   └── services/        hardware code: camera, scanner, ocr, tts (real); stt, power (stubs)
+│   │   └── services/        hardware code: camera, scanner, ocr, tts, stt (real); power (stub)
 │   ├── models_data/         downloaded Vosk/Piper models (gitignored; see its README)
 │   ├── requirements.txt
 │   └── .env.example         copy to .env
@@ -52,7 +52,7 @@ Install in this order. Steps 5–8 are not needed to run the UI; do them when yo
 | 4 | FastAPI stack | `pip install -r backend/requirements.txt` (in the venv) | same |
 | 5 | Scanning | installed by step 4. pyzbar also needs the **Visual C++ 2013 x64 runtime** (`vcredist_x64.exe` from Microsoft) | `sudo apt install libzbar0` |
 | 6 | Label reading (OCR) | packages installed by step 4; install the **Tesseract** program (UB Mannheim installer, default folder) | `sudo apt install tesseract-ocr` |
-| 7 | Voice input | uncomment `vosk`, `sounddevice`; download a Vosk model | `sudo apt install libportaudio2`, then same |
+| 7 | Voice commands (Vosk) | installed by step 4; download the Vosk model into `backend/models_data/` | `sudo apt install libportaudio2`, then same |
 | 8 | Read aloud (Piper) | installed by step 4; download the voice into `backend/models_data/` | same |
 
 Model downloads: see [backend/models_data/README.md](backend/models_data/README.md).
@@ -146,6 +146,9 @@ npm run build      # production build into frontend/dist/
 npm run lint
 ```
 
+**No microphone?** Set `VOICE_FAKE_TEXT=losartan` (or `help`, `scan`, `go back`, ...) in
+`backend/.env`: every voice command then "hears" that text. Nothing heard is saved.
+
 **No camera?** Set `SCANNER_FAKE=1` in `backend/.env`: the scan screen then "finds" three fixed
 sample codes (Losartan, predniSONE, one unregistered), and "Read label instead" reads a fake
 "PREDNISONE 5 mg TABLET" label. The camera is only opened while the scan
@@ -175,12 +178,12 @@ Useful dev URLs:
 | `GET /api/scans/preview` | live: camera preview as an MJPEG stream (`<img src>`) |
 | `POST /api/ocr` | live: upload a label photo (multipart field `image`); returns the OCR text and up to 3 suggested medicines with a 0-1 `confidence`; 422 `invalid_image`/`too_large`, 503 `ocr_engine_unavailable` |
 | `POST /api/ocr/camera` | live: same, reading the label held in front of the kiosk camera (used by the scan screen) |
-| `POST /api/voice/listen` | fake (`services/stt.py`) |
+| `POST /api/voice/listen` | live: records from the kiosk mic until the speaker stops (English, Vosk) and returns `{heard, intent: scan \| readAgain \| goBack \| help \| medicine \| unknown, medicine, soundsLike}`; 503 `voice_model_missing` / `microphone_unavailable`, 409 `busy` |
+| `POST /api/voice/listen/cancel` | live: stop listening early |
 | `GET /api/voice/medicines/{id}?lang=` | live: the medicine's explanation as speech (`audio/wav`, Piper, cached); languages without a voice are read in English (`Content-Language` says which); 503 `voice_missing` |
 | `POST /api/voice/speak` | live: any text as speech (`audio/wav`), for trying voices |
 
-Still mocked in `frontend/src/services/api.js` (each says which phase replaces it): voice
-listen, power status, and the signed-in admin. Admin routes have no sign-in yet.
+Still mocked in `frontend/src/services/api.js` (each says which phase replaces it): power status, and the signed-in admin. Admin routes have no sign-in yet.
 
 ### Database tables
 

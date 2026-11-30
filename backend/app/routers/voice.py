@@ -8,16 +8,11 @@ from sqlalchemy.orm import Session
 
 from .. import catalog
 from ..database import get_db
-from ..services import stt, tts
+from ..services import stt, tts, voice_commands
 
 router = APIRouter(prefix="/api/voice", tags=["voice"])
 
 Language = Literal["en", "fil", "ceb"]
-
-
-class ListenRequest(BaseModel):
-    language: str = "en"  # TODO: pick a Vosk model per language (en / fil / ceb)
-    seconds: float = Field(5.0, gt=0, le=15)
 
 
 class SpeakRequest(BaseModel):
@@ -25,10 +20,39 @@ class SpeakRequest(BaseModel):
     language: Language = "en"
 
 
+def understand(db: Session, heard: dict) -> dict:
+    """What the kiosk should do with `heard` (stt.listen() result). For a medicine, also any sound-alike."""
+    result = voice_commands.interpret(heard, catalog.search(db))
+    out = {"heard": heard["text"], "intent": result["intent"], "medicine": None, "soundsLike": None}
+    if result["matches"]:
+        m = result["matches"][0]["medicine"]
+        d = catalog.detail(db, m, "en")
+        out["medicine"] = {k: d[k] for k in ("id", "name", "strength", "form", "status")}
+        out["confidence"] = result["matches"][0]["confidence"]
+        # Names that sound alike are the real danger with voice, so flag one if it exists.
+        out["soundsLike"] = next((la for la in d["lookAlikes"] if la["kind"] in ("sound", "both")), None)
+    return out
+
+
 @router.post("/listen")
-def listen(body: ListenRequest):
-    # TODO: match the transcript to a verified medicine (+ any sound-alike) before returning.
-    return stt.listen(body.seconds)
+async def listen(db: Session = Depends(get_db)):
+    """Listen on the kiosk microphone (English) until the nurse stops talking, then interpret.
+
+    Returns {heard, intent: scan | readAgain | goBack | help | medicine | unknown,
+    medicine, soundsLike, confidence}. heard = "" if nobody spoke or the listen was cancelled.
+    503 {"error": "voice_model_missing" | "microphone_unavailable"}, 409 {"error": "busy"}.
+    """
+    try:
+        heard = await run_in_threadpool(stt.listen, voice_commands.PHRASES)  # up to ~8 s while recording
+    except stt.VoiceUnavailable as err:
+        raise HTTPException(status_code=409 if err.code == "busy" else 503, detail={"error": err.code}) from err
+    return understand(db, heard)
+
+
+@router.post("/listen/cancel", status_code=204)
+def cancel_listen():
+    """Stop listening early (the Cancel button on the Listening screen)."""
+    stt.cancel()
 
 
 async def _wav(text: str, language: str) -> Response:

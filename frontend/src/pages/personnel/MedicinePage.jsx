@@ -18,7 +18,7 @@ export default function MedicinePage() {
   const { id } = useParams()
   const { state } = useLocation()
   const navigate = useNavigate()
-  const { t, language } = useKiosk()
+  const { t, language, setVoiceHandlers } = useKiosk()
   const [medicine, setMedicine] = useState(null)
   // Which request failed ("id:lang"), so a new id or language clears the error without an extra render.
   const [failedKey, setFailedKey] = useState(null)
@@ -87,6 +87,22 @@ export default function MedicinePage() {
     }
     update({ status: 'idle', elapsed: 0 })
   }
+
+  // Voice commands: "read again" restarts Read aloud from the top, and the clip pauses while
+  // the microphone listens (otherwise it would hear the speaker). Re-registered every render
+  // so the handlers always see the current medicine; removed when the page closes.
+  useEffect(() => {
+    setVoiceHandlers({
+      readAgain: () => {
+        if (player.current) player.current.currentTime = 0
+        play()
+      },
+      beforeListen: () => {
+        if (player.current && !player.current.paused) pause()
+      },
+    })
+    return () => setVoiceHandlers(null)
+  })
 
   if (failedKey === requestKey) {
     return (

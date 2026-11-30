@@ -27,11 +27,9 @@ python-multipart==0.0.34
 # Offline neural voices; pulls in onnxruntime. Needs a voice in backend/models_data/.
 piper-tts==1.8.0
 
-# --- Not installed yet: uncomment in later phases ---
-
-# 7. Voice input (offline speech-to-text)
-#    Needs a Vosk model in backend/models_data/ (see models_data/README.md).
-#    sounddevice needs PortAudio on the Pi: `sudo apt install libportaudio2`.
-# vosk
-# sounddevice
+# --- Voice commands / speech-to-text (Phase 6) ---
+# Offline recogniser; needs a Vosk model in backend/models_data/ (see models_data/README.md).
+vosk==0.3.45
+# Microphone input. Windows: PortAudio is bundled. Pi: `sudo apt install libportaudio2`.
+sounddevice==0.5.6
 

@@ -1,6 +1,6 @@
 // Every backend call goes through this file so pages never build URLs themselves.
 // Medicine data is live (backend SQLite). Calls still marked "mock" are replaced in later phases.
-import { adminUser, voiceResult } from './mockData.js'
+import { adminUser } from './mockData.js'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
 
@@ -77,17 +77,14 @@ export const searchMedicines = async (query) => {
 }
 
 /**
- * MOCK until the voice-input phase (POST /api/voice/listen, Vosk).
- * The transcript is fake, but the medicines it resolves to come from the real database.
+ * Listen on the kiosk microphone (English, offline Vosk) until the nurse stops talking.
+ * Resolves { heard, intent: scan | readAgain | goBack | help | medicine | unknown, medicine, soundsLike }.
+ * Rejects with ApiError 503 (detail.error = voice_model_missing | microphone_unavailable) or 409 (busy).
  */
-export const listenForMedicine = async () => {
-  await mock(null, 2500) // stands in for the time spent listening
-  const [match] = await searchMedicines(voiceResult.searchFor)
-  if (!match) return { heard: voiceResult.heard, medicine: null, soundsLike: null }
-  const medicine = await getMedicine(match.id)
-  const soundsLike = medicine.lookAlikes.find((l) => l.kind !== 'look') ?? null
-  return { heard: voiceResult.heard, medicine, soundsLike }
-}
+export const listenForVoice = () => request('/api/voice/listen', { method: 'POST' })
+
+/** Stop a listenForVoice() early; it then resolves with heard = "". */
+export const cancelListening = () => request('/api/voice/listen/cancel', { method: 'POST' }).catch(() => {})
 
 /**
  * URL of a medicine's explanation as speech (WAV made offline by Piper), for an <audio> element.
