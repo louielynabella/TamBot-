@@ -1,54 +1,67 @@
-/* Phase 1 base only. Phase 2 adds tokens.css and replaces these literal values with tokens. */
+/* Fonts are bundled (not a CDN) so the kiosk works offline on the Pi. */
+@import '@fontsource/atkinson-hyperlegible-next/300.css';
+@import '@fontsource/atkinson-hyperlegible-next/400.css';
+@import '@fontsource/atkinson-hyperlegible-next/700.css';
+@import '@fontsource/inter/300.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import './tokens.css';
+@import './typography.css';
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  font-size: 16px;
-  background: #f4f7f6;
-  color: #0f2724;
+  font-family: var(--font-body);
+  font-size: var(--fs-p-base);
+  line-height: var(--lh-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
 }
 
-.layout__bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 24px;
-  border-bottom: 1px solid #d3dedb;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ul {
+  margin: 0;
 }
 
-.layout__main {
-  padding: 24px;
-}
-
-.layout--admin {
-  display: grid;
-  grid-template-columns: 264px 1fr;
-  min-height: 100vh;
-}
-
-.layout__sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 24px;
-  background: #0f2724;
-  color: #fff;
-}
-
-.layout__sidebar a {
+button,
+input {
+  font: inherit;
   color: inherit;
 }
 
-.health {
-  color: #0e7a3e;
+button {
+  cursor: pointer;
 }
 
-.health--down {
-  color: #b42318;
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -1,0 +1,88 @@
+/* ---------- StatCard ---------- */
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-24);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-20);
+  background: var(--color-surface);
+}
+
+.stat-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.stat-card__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-surface-tint);
+}
+
+.stat-card__label {
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-p-xs);
+}
+
+.stat-card__value {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-display);
+}
+
+.stat-card__note {
+  font-size: var(--fs-p-tiny);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- FormField ---------- */
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.form-field__label {
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-p-xs);
+}
+
+.form-field__hint {
+  font-size: var(--fs-p-tiny);
+  color: var(--color-text-caption);
+}
+
+.form-field__error {
+  font-size: var(--fs-p-tiny);
+  font-weight: var(--weight-semibold);
+  color: var(--error-text);
+}
+
+/* ---------- SidebarItem (sits on the Ink sidebar) ---------- */
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: var(--control-m);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-8);
+  color: var(--color-text-inverse);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-p-xs);
+  text-decoration: none;
+}
+
+.sidebar-item:hover {
+  background: var(--slate-800);
+}
+
+.sidebar-item--active,
+.sidebar-item--active:hover {
+  background: var(--teal-600);
+}

@@ -1,0 +1,60 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  border: var(--border-control) solid transparent;
+  border-radius: var(--radius-14);
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-body);
+  white-space: nowrap;
+  transition: background-color var(--duration-fast), border-color var(--duration-fast);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+}
+
+/* ---------- Sizes ---------- */
+.btn--xl { min-height: var(--control-xl); padding: 0 var(--space-32); font-size: var(--fs-button-l); }
+.btn--l { min-height: var(--control-l); padding: 0 var(--space-32); font-size: var(--fs-button-l); }
+.btn--m { min-height: var(--control-m); padding: 0 var(--space-24); font-size: var(--fs-button-m); }
+.btn--s { min-height: var(--control-s); padding: 0 var(--space-16); font-size: var(--fs-button-s); gap: var(--space-8); }
+
+.btn--icon-only { padding: 0; aspect-ratio: 1; }
+.btn--xl.btn--icon-only { width: var(--control-xl); }
+.btn--l.btn--icon-only { width: var(--control-l); }
+.btn--m.btn--icon-only { width: var(--control-m); }
+.btn--s.btn--icon-only { width: var(--control-s); }
+
+.btn--full { width: 100%; }
+
+/* ---------- Primary ---------- */
+.btn--primary { background: var(--action-primary); color: var(--action-primary-text); }
+.btn--primary:hover:not(:disabled) { background: var(--action-primary-hover); }
+.btn--primary:active:not(:disabled) { background: var(--action-primary-active); }
+.btn--primary:disabled { background: var(--action-primary-disabled); }
+
+/* ---------- Secondary ---------- */
+.btn--secondary { background: var(--action-secondary); color: var(--action-secondary-text); }
+.btn--secondary:hover:not(:disabled) { background: var(--action-secondary-hover); }
+.btn--secondary:active:not(:disabled) { background: var(--action-secondary-active); }
+.btn--secondary:disabled { background: var(--action-secondary-disabled); color: var(--color-text-disabled); }
+
+/* ---------- Ghost (outlined) ---------- */
+.btn--ghost { background: var(--color-surface); border-color: var(--color-text); color: var(--color-text); }
+.btn--ghost:hover:not(:disabled) { background: var(--action-neutral-hover-10); }
+.btn--ghost:active:not(:disabled) { background: var(--action-neutral-active-20); }
+.btn--ghost:disabled { border-color: var(--action-neutral-disabled); color: var(--color-text-disabled); }
+
+/* ---------- Text (link-style action) ---------- */
+.btn--text { background: transparent; color: var(--color-link); }
+.btn--text:hover:not(:disabled) { background: var(--action-primary-hover-10); }
+.btn--text:active:not(:disabled) { background: var(--action-primary-active-20); }
+.btn--text:disabled { color: var(--color-text-disabled); }
+
+/* ---------- Danger ---------- */
+.btn--danger { background: var(--error-fill); color: var(--color-text-inverse); }
+.btn--danger:hover:not(:disabled) { filter: brightness(0.9); }
+.btn--danger:disabled { opacity: 0.5; }

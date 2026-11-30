@@ -16,9 +16,10 @@ import MedicineRecordsPage from './pages/admin/MedicineRecordsPage.jsx'
 import LookAlikePairsPage from './pages/admin/LookAlikePairsPage.jsx'
 import KioskStatusPage from './pages/admin/KioskStatusPage.jsx'
 import ActivityLogPage from './pages/admin/ActivityLogPage.jsx'
+import ComponentGallery from './pages/dev/ComponentGallery.jsx'
 
 // Modals (look-alike, voice, language, idle, battery…) are not routes:
-// they overlay the current page, so they live with the pages in Phase 2.
+// they overlay the current page, so pages and layouts own them.
 export default function App() {
   return (
     <BrowserRouter>
@@ -44,6 +45,9 @@ export default function App() {
           <Route path="kiosk-status" element={<KioskStatusPage />} />
           <Route path="activity" element={<ActivityLogPage />} />
         </Route>
+
+        {/* Dev-only component review page; not linked from the UI */}
+        {import.meta.env.DEV && <Route path="/dev/components" element={<ComponentGallery />} />}
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

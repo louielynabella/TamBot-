@@ -1,0 +1,205 @@
+/* Page-level layout for kiosk screens. Visual styling stays in the components. */
+
+/* ---------- Sleep ---------- */
+.sleep {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  padding: var(--space-32) var(--kiosk-margin);
+  background: var(--color-surface-inverse);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+}
+
+.sleep__bar {
+  position: absolute;
+  top: var(--space-24);
+  left: var(--kiosk-margin);
+  right: var(--kiosk-margin);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+}
+
+.sleep__time {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: calc(var(--fs-display-l) * 1.6);
+  line-height: 1;
+}
+
+.sleep__date {
+  font-size: var(--fs-p-base);
+  color: var(--slate-200);
+}
+
+.sleep__others {
+  font-size: var(--fs-p-xs);
+  color: var(--slate-300);
+}
+
+/* ---------- Welcome ---------- */
+.welcome {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  padding: var(--space-40) var(--kiosk-margin);
+  text-align: center;
+}
+
+.welcome__choices {
+  display: grid;
+  grid-template-columns: repeat(3, 280px);
+  gap: var(--kiosk-gutter);
+  margin: var(--space-24) 0;
+}
+
+/* ---------- Home ---------- */
+.home__intro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+.home__grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--kiosk-gutter);
+}
+
+.home__scan {
+  grid-row: span 2;
+}
+
+/* ---------- Scan ---------- */
+.scan {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--kiosk-gutter);
+}
+
+.scan__side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-24);
+}
+
+.scan__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kiosk-target-gap);
+}
+
+/* ---------- Results ---------- */
+.results__summary {
+  display: flex;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
+
+.results__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--kiosk-gutter);
+}
+
+/* ---------- Medicine detail ---------- */
+.medicine {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-32);
+}
+
+.medicine__main,
+.medicine__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.medicine__chips,
+.medicine__dose {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.medicine__panel {
+  padding: var(--space-24);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-20);
+  background: var(--color-surface);
+  font-size: var(--fs-p-base);
+}
+
+.medicine__panel ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-left: var(--space-24);
+}
+
+.medicine__photo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-20);
+  background: var(--color-surface-tint);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-p-xs);
+}
+
+.medicine__side-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kiosk-target-gap);
+  margin-top: auto;
+}
+
+/* In the side column the ready-state player is just its button, full width */
+.medicine__side-actions .audio {
+  padding: 0;
+  background: none;
+}
+
+.medicine__side-actions .audio .btn {
+  width: 100%;
+}
+
+/* ---------- Search ---------- */
+.search {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.search__body {
+  gap: var(--space-16);
+}
+
+.search__error {
+  margin-top: var(--space-8);
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-p-s);
+  color: var(--error-text);
+}
+
+.search__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}

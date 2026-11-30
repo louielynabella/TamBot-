@@ -1,0 +1,33 @@
+.compare-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-24);
+  border: var(--border-control) solid;
+  border-radius: var(--radius-20);
+}
+
+.compare-card--scanned {
+  background: var(--color-surface-tint);
+  border-color: var(--teal-100);
+}
+
+.compare-card--confuse {
+  background: var(--warning-bg);
+  border-color: var(--warning-fill);
+}
+
+.compare-card__caption {
+  font-size: var(--fs-p-tiny);
+}
+
+.compare-card__name {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-display);
+}
+
+.compare-card__detail {
+  font-size: var(--fs-p-s);
+}

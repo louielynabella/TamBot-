@@ -1,0 +1,70 @@
+.audio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-12);
+  border-radius: var(--radius-20);
+  background: var(--color-surface-tint);
+}
+
+.audio__description {
+  font-size: var(--fs-p-s);
+  color: var(--color-text-secondary);
+}
+
+.audio__pause {
+  border-radius: 50%;
+}
+
+.audio__track {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.audio__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.audio__title {
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-p-base);
+}
+
+.audio__time {
+  font-size: var(--fs-p-xs);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.audio__bar {
+  position: relative;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+/* Filled part + thumb, both driven by --progress (0–1) */
+.audio__bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--progress) * 100%);
+  border-radius: inherit;
+  background: var(--action-primary);
+}
+
+.audio__bar::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(var(--progress) * 100%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--action-primary);
+  transform: translate(-50%, -50%);
+}

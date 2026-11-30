@@ -1,0 +1,17 @@
+.index-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-inverse);
+}
+
+.index-badge--l { width: 40px; height: 40px; font-size: var(--fs-p-base); }
+.index-badge--s { width: 24px; height: 24px; font-size: var(--fs-p-tiny); }
+
+.index-badge--ink { background: var(--color-surface-inverse); }
+.index-badge--verified { background: var(--success-fill); }
+.index-badge--lookalike { background: var(--warning-fill); }
+.index-badge--notfound { background: var(--error-fill); }

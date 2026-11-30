@@ -1,0 +1,242 @@
+/*
+ * TamBot design tokens, from design/01–03.
+ * Components use only these variables. Raw values live here and nowhere else.
+ * Default (:root) = kiosk 1280 × 800 touch. `.surface-admin` re-scopes type and controls.
+ */
+
+:root {
+  /* ---------- Palette: teal ---------- */
+  --teal-50: #d6ece9;
+  --teal-100: #b5ddd8;
+  --teal-500: #0e8a83;
+  --teal-600: #0b6e69;
+  --teal-700: #08524e;
+  --teal-800: #063f3c;
+
+  /* Teal 600 / Teal 100 as opacity-on-white steps (solid, so text contrast is predictable) */
+  --teal-600-90: #237c78;
+  --teal-600-80: #3c8b87;
+  --teal-600-70: #549a96;
+  --teal-600-60: #6da8a5;
+  --teal-600-50: #85b6b4;
+  --teal-600-40: #9dc5c3;
+  --teal-600-30: #b6d4d2;
+  --teal-600-20: #cee2e1;
+  --teal-600-10: #e7f0f0;
+  --teal-100-90: #bce0dc;
+  --teal-100-80: #c4e4e0;
+  --teal-100-70: #cbe7e4;
+  --teal-100-60: #d3ebe8;
+  --teal-100-50: #daeeec;
+  --teal-100-40: #e1f1ef;
+  --teal-100-30: #e9f5f3;
+  --teal-100-20: #f0f8f7;
+  --teal-100-10: #f8fcfb;
+
+  /* ---------- Palette: slate (neutral) ---------- */
+  --slate-900: #0f2724;
+  --slate-800: #243b38;
+  --slate-700: #384f4b;
+  --slate-600: #4a605c;
+  --slate-500: #5c716d;
+  --slate-400: #6e817e;
+  --slate-300: #80928e;
+  --slate-200: #d3dedb;
+  --slate-100: #e4eae8;
+  --slate-75: #ecf1ef;
+  --slate-50: #f4f7f6;
+  --slate-0: #ffffff;
+
+  /* ---------- Semantic: surfaces & text (60 / 30 / 10) ---------- */
+  --color-bg: var(--slate-50);
+  --color-surface: var(--slate-0);
+  --color-surface-tint: var(--teal-50);
+  --color-surface-muted: var(--slate-75);
+  --color-surface-inverse: var(--slate-900);
+  --color-text: var(--slate-900);
+  --color-text-secondary: var(--slate-600);
+  --color-text-caption: var(--slate-500); /* smallest text colour allowed (4.8:1) */
+  --color-text-disabled: var(--slate-400);
+  --color-text-inverse: var(--slate-0);
+  --color-divider: var(--slate-200);
+  --color-border-control: var(--slate-300); /* 3:1 against Slate 50 */
+  --color-focus: var(--teal-600);
+  --color-link: var(--teal-600);
+
+  /* ---------- Action: primary ---------- */
+  --action-primary: var(--teal-600);
+  --action-primary-hover: var(--teal-700);
+  --action-primary-active: var(--teal-800);
+  --action-primary-disabled: #91bebc;
+  --action-primary-hover-10: #e6eeed;
+  --action-primary-active-20: #cdd9d8;
+  --action-primary-inverted: var(--slate-50);
+  --action-primary-visited: var(--teal-800);
+  --action-primary-text: var(--slate-0);
+
+  /* ---------- Action: secondary ---------- */
+  --action-secondary: var(--teal-100);
+  --action-secondary-hover: #9cd1cb;
+  --action-secondary-active: #83c4be;
+  --action-secondary-disabled: #def0ed;
+  --action-secondary-hover-10: #f5fafa;
+  --action-secondary-active-20: #e6f3f2;
+  --action-secondary-inverted: var(--slate-50);
+  --action-secondary-visited: var(--teal-700);
+  --action-secondary-text: var(--slate-900);
+
+  /* ---------- Action: neutral ---------- */
+  --action-neutral: var(--slate-500);
+  --action-neutral-hover: var(--slate-600);
+  --action-neutral-active: var(--slate-700);
+  --action-neutral-disabled: #9daaa7;
+  --action-neutral-hover-10: #eff1f0;
+  --action-neutral-active-20: #dee3e2;
+  --action-neutral-inverted: var(--slate-50);
+  --action-neutral-visited: var(--teal-700);
+
+  /* ---------- States: fill (icons, solid chips) · bg · text on bg ---------- */
+  --success-fill: #11b457; /* fill only: 2.7:1 as text */
+  --success-bg: #ecf9f2;
+  --success-text: #0e7a3e;
+  --warning-fill: #7a4a00;
+  --warning-bg: #f2ede6;
+  --warning-text: #7a4a00;
+  --error-fill: #b42318;
+  --error-bg: #f9eded;
+  --error-text: #b42318;
+  --info-fill: var(--teal-700);
+  --info-bg: var(--teal-50);
+  --info-text: var(--teal-700);
+
+  /* ---------- Fonts ---------- */
+  --font-display: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --lh-display: 1.2;
+  --lh-body: 1.45;
+
+  /* ---------- Type scale: kiosk (1280 × 800). Nothing below 16 px. ---------- */
+  --fs-display-l: 56px;
+  --fs-display-s: 44px;
+  --fs-h1: 40px;
+  --fs-h2: 32px;
+  --fs-h3: 28px;
+  --fs-h4: 24px;
+  --fs-h5: 22px;
+  --fs-h6: 20px;
+  --fs-p-l: 24px;
+  --fs-p-base: 20px;
+  --fs-p-s: 18px;
+  --fs-p-xs: 16px;
+  --fs-p-tiny: 16px;
+  --fs-caps: 16px;
+  --fs-button-l: 24px;
+  --fs-button-m: 20px;
+  --fs-button-s: 18px;
+  --fs-link-l: 22px;
+  --fs-link-m: 20px;
+  --fs-link-s: 18px;
+
+  /* ---------- Spacing (4 px grid) ---------- */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-80: 80px;
+
+  /* ---------- Radius ---------- */
+  --radius-8: 8px; /* admin chips, inputs */
+  --radius-14: 14px; /* buttons, keys */
+  --radius-20: 20px; /* cards, panels */
+  --radius-28: 28px; /* modals */
+  --radius-full: 999px; /* pills, status chips */
+
+  /* ---------- Elevation (two only) ---------- */
+  --shadow-card: 0 2px 4px rgb(15 39 36 / 0.08);
+  --shadow-modal: 0 10px 32px rgb(15 39 36 / 0.2);
+  --scrim: rgb(15 39 36 / 0.55);
+
+  /* ---------- Control sizes ---------- */
+  --control-xl: 80px;
+  --control-l: 64px; /* kiosk minimum touch target */
+  --control-m: 48px;
+  --control-s: 40px; /* admin minimum */
+  --border-control: 2px;
+  --icon-s: 20px;
+  --icon-m: 24px;
+  --icon-l: 32px;
+  --modal-icon: 72px;
+  --table-row: 56px;
+
+  /* ---------- Layout ---------- */
+  --kiosk-width: 1280px;
+  --kiosk-height: 800px;
+  --kiosk-margin: 40px;
+  --kiosk-gutter: 24px;
+  --kiosk-topbar: 88px;
+  --kiosk-target-gap: 16px;
+  --admin-sidebar: 264px;
+  --admin-margin: 32px;
+  --admin-gutter: 24px;
+
+  /* ---------- Motion ---------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+
+/* ---------- Admin · desktop (1200+) ---------- */
+.surface-admin {
+  --fs-display-l: 48px;
+  --fs-display-s: 40px;
+  --fs-h1: 36px;
+  --fs-h2: 30px;
+  --fs-h3: 24px;
+  --fs-h4: 20px;
+  --fs-h5: 18px;
+  --fs-h6: 16px;
+  --fs-p-l: 20px;
+  --fs-p-base: 18px;
+  --fs-p-s: 16px;
+  --fs-p-xs: 14px;
+  --fs-p-tiny: 12px;
+  --fs-caps: 13px;
+  --fs-button-l: 18px;
+  --fs-button-m: 16px;
+  --fs-button-s: 14px;
+  --fs-link-l: 18px;
+  --fs-link-m: 16px;
+  --fs-link-s: 14px;
+
+  /* Admin primary buttons step darker (Teal 700) to sit on the light admin canvas */
+  --action-primary: var(--teal-700);
+  --action-primary-hover: var(--teal-800);
+}
+
+/* ---------- Admin · tablet (576–1199) ---------- */
+@media (max-width: 1199px) {
+  .surface-admin {
+    --fs-display-l: 40px;
+    --fs-display-s: 32px;
+    --fs-h1: 30px;
+    --fs-h2: 26px;
+    --fs-h3: 22px;
+    --fs-h4: 20px;
+    --fs-h5: 18px;
+    --fs-h6: 16px;
+    --fs-p-l: 18px;
+    --fs-p-base: 16px;
+    --fs-p-s: 15px;
+    --fs-p-xs: 13px;
+    --fs-p-tiny: 12px;
+    --fs-caps: 12px;
+  }
+}

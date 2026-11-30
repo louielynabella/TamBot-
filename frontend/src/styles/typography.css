@@ -1,0 +1,55 @@
+/*
+ * Type styles from design/02. Atkinson Hyperlegible Next for display, headings and
+ * medicine names (it separates 1 l I, 0 O, rn m); Inter for paragraphs, labels, actions.
+ */
+
+.t-display-l,
+.t-display-s,
+.t-h1,
+.t-h2,
+.t-h3,
+.t-h4,
+.t-h5,
+.t-h6 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  line-height: var(--lh-display);
+}
+
+.t-display-l { font-size: var(--fs-display-l); }
+.t-display-s { font-size: var(--fs-display-s); }
+.t-h1 { font-size: var(--fs-h1); }
+.t-h2 { font-size: var(--fs-h2); }
+.t-h3 { font-size: var(--fs-h3); }
+.t-h4 { font-size: var(--fs-h4); }
+.t-h5 { font-size: var(--fs-h5); }
+.t-h6 { font-size: var(--fs-h6); }
+
+.t-p-l,
+.t-p-base,
+.t-p-s,
+.t-p-xs,
+.t-p-tiny,
+.t-caps {
+  font-family: var(--font-body);
+  line-height: var(--lh-body);
+}
+
+.t-p-l { font-size: var(--fs-p-l); }
+.t-p-base { font-size: var(--fs-p-base); }
+.t-p-s { font-size: var(--fs-p-s); }
+.t-p-xs { font-size: var(--fs-p-xs); }
+.t-p-tiny { font-size: var(--fs-p-tiny); }
+
+.t-caps {
+  font-size: var(--fs-caps);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.t-regular { font-weight: var(--weight-regular); }
+.t-light { font-weight: var(--weight-light); }
+.t-bold { font-weight: var(--weight-bold); }
+.t-secondary { color: var(--color-text-secondary); }
+.t-caption { color: var(--color-text-caption); }

@@ -1,0 +1,38 @@
+.scan-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.scan-progress__count {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-display-l);
+  line-height: 1;
+}
+
+.scan-progress__label {
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-p-base);
+}
+
+.scan-progress__dots {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.scan-progress__dot {
+  width: 20px;
+  height: 20px;
+  border: var(--border-control) solid var(--action-primary);
+  border-radius: 50%;
+}
+
+.scan-progress__dot--on {
+  background: var(--action-primary);
+}
+
+.scan-progress__hint {
+  font-size: var(--fs-p-xs);
+  color: var(--color-text-secondary);
+}

@@ -1,32 +1,42 @@
-import { NavLink, Outlet } from 'react-router-dom'
-import HealthStatus from './HealthStatus.jsx'
+import { useEffect, useState } from 'react'
+import { Outlet, useNavigate } from 'react-router-dom'
+
+import AdminSidebar from '../components/organisms/AdminSidebar.jsx'
+import en from '../i18n/en.js'
+import { getCurrentAdmin } from '../services/api.js'
+import './AdminLayout.css'
+
+// Admin is English-only for now; the kiosk is the multilingual side.
+const t = en
 
 const NAV = [
-  { to: 'medicines', label: 'Medicine records' },
-  { to: 'look-alikes', label: 'Look-alike pairs' },
-  { to: 'kiosk-status', label: 'Kiosk status' },
-  { to: 'activity', label: 'Activity log' },
+  { to: 'medicines', icon: 'list', label: t.admin.nav.medicines },
+  { to: 'look-alikes', icon: 'swap', label: t.admin.nav.lookAlikes },
+  { to: 'kiosk-status', icon: 'monitor', label: t.admin.nav.kiosk },
+  { to: 'activity', icon: 'activity', label: t.admin.nav.activity },
 ]
 
-// Admin shell (sidebar + content). The Admin sidebar/header organisms replace this in Phase 2.
 export default function AdminLayout() {
+  const navigate = useNavigate()
+  const [user, setUser] = useState(null)
+
+  useEffect(() => {
+    getCurrentAdmin().then(setUser)
+  }, [])
+
   return (
-    <div className="layout layout--admin">
-      <nav className="layout__sidebar">
-        <strong>TamBot Admin</strong>
-        {NAV.map((item) => (
-          <NavLink key={item.to} to={item.to}>
-            {item.label}
-          </NavLink>
-        ))}
-      </nav>
-      <div>
-        <header className="layout__bar">
-          <HealthStatus />
-        </header>
-        <main className="layout__main">
-          <Outlet />
-        </main>
+    <div className="surface-admin admin">
+      <AdminSidebar
+        brand={t.brand}
+        subtitle={t.admin.portal}
+        items={NAV}
+        navLabel={t.admin.nav.label}
+        user={user}
+        logoutLabel={t.admin.logout}
+        onLogout={() => navigate('/login')}
+      />
+      <div className="admin__content">
+        <Outlet />
       </div>
     </div>
   )

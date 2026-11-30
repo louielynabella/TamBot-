@@ -1,0 +1,45 @@
+.kiosk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--kiosk-topbar);
+  padding: 0 var(--kiosk-margin);
+  border-bottom: 1px solid var(--color-divider);
+  background: var(--color-bg);
+}
+
+.kiosk-bar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.kiosk-bar__logo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-14);
+  background: var(--action-primary);
+  color: var(--color-text-inverse);
+}
+
+.kiosk-bar__name {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-h3);
+}
+
+.kiosk-bar__screen {
+  padding-left: var(--space-24);
+  border-left: 1px solid var(--color-divider);
+  font-family: var(--font-display);
+  font-size: var(--fs-h4);
+  color: var(--color-text-secondary);
+}
+
+.kiosk-bar__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}

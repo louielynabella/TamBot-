@@ -1,0 +1,23 @@
+.key {
+  /* Each key spans --key-span grid columns of the keyboard organism */
+  grid-column: span var(--key-span, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: var(--control-l);
+  border: 0;
+  border-radius: var(--radius-14);
+  background: var(--color-surface);
+  box-shadow: 0 2px 0 var(--slate-200);
+  font-family: var(--font-body);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-button-m);
+  color: var(--color-text);
+}
+
+.key:active {
+  background: var(--action-neutral-active-20);
+  box-shadow: none;
+  transform: translateY(2px);
+}

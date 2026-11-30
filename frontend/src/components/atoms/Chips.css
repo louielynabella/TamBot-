@@ -1,0 +1,48 @@
+/* Shared pill shape for StatusChip, DoseChip, LanguageChip and PowerIndicator. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  border-radius: var(--radius-full);
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-body);
+  white-space: nowrap;
+}
+
+.chip--l { padding: var(--space-4) var(--space-16); font-size: var(--fs-p-s); }
+.chip--m { padding: var(--space-4) var(--space-12); font-size: var(--fs-p-xs); }
+.chip--s { padding: 2px var(--space-8); font-size: var(--fs-p-tiny); gap: var(--space-4); }
+
+/* Status: always colour + icon + word */
+.chip--verified { background: var(--success-bg); color: var(--success-text); }
+.chip--lookalike { background: var(--warning-bg); color: var(--warning-text); }
+.chip--notfound { background: var(--error-bg); color: var(--error-text); }
+.chip--info { background: var(--info-bg); color: var(--info-text); }
+.chip--scanning { background: var(--color-surface-muted); color: var(--color-text-secondary); }
+
+/* Dose: Atkinson, because it carries the strength */
+.chip--dose {
+  border-radius: var(--radius-8);
+  background: var(--color-surface-tint);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+}
+.chip--dose.chip--l { padding: var(--space-8) var(--space-16); font-size: var(--fs-h4); }
+.chip--dose.chip--m { padding: var(--space-4) var(--space-12); font-size: var(--fs-p-base); }
+
+/* Language: outlined pill, tappable */
+.chip--language {
+  min-height: var(--control-m);
+  padding: 0 var(--space-16);
+  border: var(--border-control) solid var(--color-border-control);
+  background: var(--color-surface);
+  font-size: var(--fs-p-s);
+}
+.chip--language:hover { background: var(--action-neutral-hover-10); }
+
+/* Power */
+.chip--power { background: var(--color-surface-muted); color: var(--color-text-secondary); font-size: var(--fs-p-s); }
+.chip--power-low { background: var(--warning-bg); color: var(--warning-text); }
+.chip--power-critical { background: var(--error-fill); color: var(--color-text-inverse); }

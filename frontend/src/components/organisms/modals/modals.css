@@ -1,0 +1,186 @@
+/* Pieces that only appear inside modal variants. */
+
+.modal-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.modal-body-text {
+  font-size: var(--fs-p-xs);
+}
+
+.modal-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font-size: var(--fs-p-s);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Look-alike: two cards with a swap marker between ---------- */
+.compare-pair {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+}
+
+.compare-pair__swap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-divider);
+  border-radius: 50%;
+  background: var(--color-surface);
+  transform: translate(-50%, -50%);
+}
+
+/* ---------- Not registered: the code that was read ---------- */
+.code-box {
+  padding: var(--space-16) var(--space-24);
+  border-radius: var(--radius-14);
+  background: var(--color-surface-muted);
+}
+
+.code-box__caption {
+  font-size: var(--fs-p-tiny);
+  color: var(--color-text-secondary);
+}
+
+.code-box__code {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-h2);
+}
+
+/* ---------- Voice listening ---------- */
+.listening {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.listening__halo {
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: var(--teal-100-50);
+  box-shadow: inset 0 0 0 16px var(--teal-100-80);
+}
+
+.listening__mic {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--action-primary);
+  color: var(--color-text-inverse);
+}
+
+.listening__wave {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: 40px;
+}
+
+.listening__wave span {
+  width: 8px;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--action-primary);
+  animation: wave 1s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.12s);
+}
+
+@keyframes wave {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listening__wave span { animation: none; transform: scaleY(0.6); }
+}
+
+/* ---------- Voice confirm ---------- */
+.voice-match {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+  padding: var(--space-24);
+  border-radius: var(--radius-20);
+  background: var(--color-surface-tint);
+}
+
+.voice-match__name {
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-display);
+}
+
+/* ---------- Still there? countdown ring ---------- */
+.countdown {
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: conic-gradient(var(--action-primary) calc(var(--progress) * 360deg), var(--teal-100-50) 0);
+}
+
+.countdown__number {
+  display: grid;
+  place-items: center;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-family: var(--font-display);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-h1);
+}
+
+/* ---------- Battery: mascot beside the instruction ---------- */
+.mascot-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16);
+  border-radius: var(--radius-14);
+  background: var(--color-surface-muted);
+  font-size: var(--fs-p-s);
+}
+
+/* ---------- Link code: scanner drop zone ---------- */
+.scan-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-24);
+  border: 2px dashed var(--teal-600-60);
+  border-radius: var(--radius-14);
+  background: var(--color-surface-tint);
+  text-align: center;
+}
+
+.scan-drop__title {
+  font-weight: var(--weight-semibold);
+  font-size: var(--fs-p-xs);
+}
+
+.scan-drop__sub {
+  font-size: var(--fs-p-tiny);
+  color: var(--color-text-secondary);
+}

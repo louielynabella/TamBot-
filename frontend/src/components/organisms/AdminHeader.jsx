@@ -1,0 +1,14 @@
+import './AdminShell.css'
+
+/** Page title + subtitle on the left, page actions (children) on the right. */
+export default function AdminHeader({ title, subtitle, children }) {
+  return (
+    <header className="admin-header">
+      <div>
+        <h1 className="admin-header__title">{title}</h1>
+        {subtitle && <p className="admin-header__subtitle">{subtitle}</p>}
+      </div>
+      {children && <div className="admin-header__actions">{children}</div>}
+    </header>
+  )
+}

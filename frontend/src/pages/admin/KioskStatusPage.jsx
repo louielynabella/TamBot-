@@ -1,6 +1,7 @@
-import PlaceholderPage from '../PlaceholderPage.jsx'
+import en from '../../i18n/en.js'
+import AdminPlaceholder from './AdminPlaceholder.jsx'
 
-// Mockup: not in design/ yet (sidebar item only)
+// No mockup yet (sidebar item only). Build from the component library once one exists.
 export default function KioskStatusPage() {
-  return <PlaceholderPage title="Kiosk status" mockup="not in design/ yet (sidebar item only)" />
+  return <AdminPlaceholder title={en.admin.nav.kiosk} />
 }

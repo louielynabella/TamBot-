@@ -1,0 +1,23 @@
+.admin {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+.admin > .admin-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.admin__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-24) var(--admin-margin);
+}
