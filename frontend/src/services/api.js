@@ -39,11 +39,17 @@ export const getHealth = () => request('/api/health')
 
 // ---------- Kiosk ----------
 
-/** Codes in the current camera frame, each with its medicine (or null = not registered). */
-export const getScanSession = async () => {
-  const { slots } = await request('/api/scans/current')
-  return slots.map((s) => ({ ...s, status: kioskStatus(s.medicine) }))
+/**
+ * Read the barcodes in the camera frame right now. Each slot has its medicine, or null = not registered.
+ * Rejects with ApiError status 503 (detail.error = camera_unavailable | barcode_reader_unavailable).
+ */
+export const scanFrame = async () => {
+  const { frame, slots } = await request('/api/scans/current')
+  return { frame, slots: slots.map((s) => ({ ...s, status: kioskStatus(s.medicine) })) }
 }
+
+/** Live camera preview (MJPEG), shown with a plain <img src>. */
+export const scanPreviewUrl = `${API_URL}/api/scans/preview`
 
 /** One verified medicine with its explanation in `lang` (falls back to English per field). */
 export const getMedicine = (id, lang = 'en') => request(`/api/medicines/${encodeURIComponent(id)}?lang=${lang}`)

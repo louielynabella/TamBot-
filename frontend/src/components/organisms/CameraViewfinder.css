@@ -5,6 +5,23 @@
   min-height: 360px;
   border-radius: var(--radius-28);
   background: var(--color-surface-inverse);
+  container-type: size; /* lets the stage below size itself from cqw / cqh */
+}
+
+.viewfinder__stage {
+  position: absolute;
+  inset: 0;
+}
+
+/* Same shape as the camera frame, scaled to fit inside the viewfinder and centred (like object-fit:
+   contain), so every barcode the camera reads is on screen. Spare space stays dark. */
+.viewfinder__stage--fit {
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: min(100cqw, 100cqh * var(--aspect));
+  height: min(100cqh, 100cqw / var(--aspect));
+  transform: translate(-50%, -50%);
 }
 
 .viewfinder__feed,

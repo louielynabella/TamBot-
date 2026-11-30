@@ -46,6 +46,11 @@ const en = {
     limit: 'Up to 5 at a time',
     hint: 'Hold packages steady, barcodes facing up',
     seeResults: 'See results',
+    errors: {
+      camera_unavailable: 'Camera not found. Check that it is plugged in. Trying again…',
+      barcode_reader_unavailable: 'The barcode reader is not working. Ask the admin to check the setup.',
+      failed: 'Cannot reach the scanner. Trying again…',
+    },
   },
   results: {
     screen: 'Scan results',

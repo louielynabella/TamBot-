@@ -24,7 +24,7 @@ TamBot/
 │   │   ├── database.py      engine, session, Base
 │   │   ├── models.py        SQLAlchemy tables
 │   │   ├── routers/         one file per feature: health, users, scans, ocr, voice
-│   │   └── services/        hardware code: scanner, ocr, stt, tts, power (stubs)
+│   │   └── services/        hardware code: camera + scanner (real); ocr, stt, tts, power (stubs)
 │   ├── models_data/         downloaded Vosk/Piper models (gitignored; see its README)
 │   ├── requirements.txt
 │   └── .env.example         copy to .env
@@ -50,7 +50,7 @@ Install in this order. Steps 5–8 are not needed to run the UI; do them when yo
 | 2 | Node.js LTS | `winget install OpenJS.NodeJS.LTS` | NodeSource LTS repo, or build the frontend on your PC and copy `dist/` |
 | 3 | React + react-router-dom | `cd frontend && npm install` (already in package.json) | same |
 | 4 | FastAPI stack | `pip install -r backend/requirements.txt` (in the venv) | same |
-| 5 | Scanning | uncomment `opencv-python`, `pyzbar` | `sudo apt install libzbar0`, then uncomment (use `opencv-python-headless`) |
+| 5 | Scanning | installed by step 4. pyzbar also needs the **Visual C++ 2013 x64 runtime** (`vcredist_x64.exe` from Microsoft) | `sudo apt install libzbar0` |
 | 6 | OCR | Tesseract from the UB Mannheim installer, then `pytesseract` | `sudo apt install tesseract-ocr`, then `pytesseract` |
 | 7 | Voice input | uncomment `vosk`, `sounddevice`; download a Vosk model | `sudo apt install libportaudio2`, then same |
 | 8 | Voice output | uncomment `piper-tts`; download a Piper voice | same |
@@ -146,6 +146,10 @@ npm run build      # production build into frontend/dist/
 npm run lint
 ```
 
+**No camera?** Set `SCANNER_FAKE=1` in `backend/.env`: the scan screen then "finds" three fixed
+sample codes (Losartan, predniSONE, one unregistered). The camera is only opened while the scan
+screen is showing and is released 20 s after; frames are never saved.
+
 Useful dev URLs:
 
 - `/personnel`: the kiosk (starts on the sleep screen)
@@ -166,7 +170,8 @@ Useful dev URLs:
 | `POST /api/admin/medicines`, `GET/PUT/DELETE /api/admin/medicines/{id}` | live: create, read, update, delete (validated) |
 | `POST /api/admin/medicines/{id}/codes`, `DELETE .../codes/{code}` | live: link/unlink a barcode (GTIN-13 check digit, no duplicates) |
 | `GET /api/users`, `GET /api/users/me` | list is live (DB); `me` is fake until auth |
-| `GET /api/scans/current` | fake camera frame (`services/scanner.py`), codes matched against the DB |
+| `GET /api/scans/current` | live: reads EAN-13 codes in the newest camera frame (OpenCV + pyzbar) and matches each to a verified medicine (`medicine: null` = not registered); 503 `camera_unavailable` / `barcode_reader_unavailable` |
+| `GET /api/scans/preview` | live: camera preview as an MJPEG stream (`<img src>`) |
 | `POST /api/ocr` | fake (`services/ocr.py`), raw image body |
 | `POST /api/voice/listen` | fake (`services/stt.py`) |
 | `POST /api/voice/speak` | fake (`services/tts.py`) |

@@ -7,14 +7,14 @@ uvicorn[standard]==0.55.0
 sqlalchemy==2.1.9
 python-dotenv==1.2.4
 
-# --- Hardware features: NOT installed yet. Uncomment one block at a time (README install order 5-8). ---
+# --- Barcode scanning (Phase 3) ---
+# Headless OpenCV on every machine: we never open OpenCV windows, and it's smaller (no GUI deps).
+# pyzbar needs the zbar library. Windows: the wheel bundles it, but it needs the
+# Visual C++ 2013 x64 runtime (vcredist_x64.exe). Pi: `sudo apt install libzbar0`.
+opencv-python-headless==5.1.0.95
+pyzbar==0.1.9
 
-# 5. Scanning (camera + barcodes)
-#    pyzbar needs the zbar library: Windows wheels bundle the DLL (if import fails, install the
-#    VC++ 2013 x64 redistributable); Pi: `sudo apt install libzbar0`.
-#    On the Pi, prefer `opencv-python-headless` (no GUI deps, smaller).
-# opencv-python
-# pyzbar
+# --- Not installed yet: uncomment in later phases ---
 
 # 6. OCR (label text fallback)
 #    Needs the Tesseract engine too. Windows: UB Mannheim installer; Pi: `sudo apt install tesseract-ocr`.

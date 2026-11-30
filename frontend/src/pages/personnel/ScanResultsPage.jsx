@@ -1,23 +1,20 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
 import Button from '../../components/atoms/Button.jsx'
 import StatusChip from '../../components/atoms/StatusChip.jsx'
 import ResultCard from '../../components/molecules/ResultCard.jsx'
 import LookAlikeModal from '../../components/organisms/modals/LookAlikeModal.jsx'
 import NotRegisteredModal from '../../components/organisms/modals/NotRegisteredModal.jsx'
 import { useKiosk } from '../../layouts/KioskContext.jsx'
-import { getMedicine, getScanSession } from '../../services/api.js'
+import { getMedicine } from '../../services/api.js'
+import { loadScan } from '../../services/scanSession.js'
 import './personnel.css'
 
 export default function ScanResultsPage() {
   const navigate = useNavigate()
   const { t } = useKiosk()
-  const [slots, setSlots] = useState([])
+  const [slots] = useState(loadScan) // packages found on the scan screen
   const [modal, setModal] = useState(null) // { kind: 'lookalike' | 'notfound', slot, ... }
-
-  useEffect(() => {
-    getScanSession().then(setSlots)
-  }, [])
 
   const openMedicine = (id) => navigate(`/personnel/medicine/${id}`, { state: { from: 'results' } })
 
@@ -33,6 +30,9 @@ export default function ScanResultsPage() {
 
   const needsCheck = slots.filter((s) => s.status === 'lookalike').length
   const notRegistered = slots.filter((s) => s.status === 'notfound').length
+
+  // Opened directly, or the in-memory scan was cleared by a reload: start a new scan.
+  if (!slots.length) return <Navigate to="/personnel/scan" replace />
 
   return (
     <div className="kiosk-page">

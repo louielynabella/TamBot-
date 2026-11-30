@@ -33,7 +33,7 @@ Kiosk parts use size **L/XL** (≥ 64 px targets); admin parts use **M/S** (≥ 
 | Organism | `KioskTopBar` | home · inner · low battery | 07 |
 | Organism | `Modal` | base; 9 variants in `organisms/modals/` | 08 |
 | Organism | `OnScreenKeyboard` | docked, full width | 07 |
-| Organism | `CameraViewfinder` | up to 5 detected slots | 07 |
+| Organism | `CameraViewfinder` | up to 5 detected slots; optional `aspect` fits preview + boxes to the camera frame | 07 |
 | Organism | `AdminSidebar`, `AdminHeader`, `DataTable` | — | 07 |
 
 ## Screens
