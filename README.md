@@ -15,6 +15,9 @@ It runs on a Raspberry Pi with a touchscreen, camera, mic and speaker, and is bu
 > label reading (OCR), read aloud (Piper) and English voice commands (Vosk). Still to come:
 > admin sign-in, UPS battery status, Filipino/Cebuano voices. See "Deploy on the Raspberry Pi".
 
+**New to the project? Start with [NEXT-STEPS.md](NEXT-STEPS.md)**: what works, how to get
+it running, and the team's to-do list.
+
 ## Folder structure
 
 ```
