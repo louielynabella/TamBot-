@@ -22,7 +22,7 @@ async function request(path, options = {}) {
     const body = await res.json().catch(() => ({}))
     throw new ApiError(`${options.method ?? 'GET'} ${path} failed: ${res.status}`, res.status, body.detail)
   }
-  return res.json()
+  return res.status === 204 ? null : res.json() // 204 = success with no body (e.g. delete)
 }
 
 // Small delay so loading states are visible during development.
@@ -91,11 +91,36 @@ export const getPowerStatus = () => {
 /** All records, drafts included: { records, total, lastEdited (ISO) }. */
 export const listMedicineRecords = () => request('/api/admin/medicines')
 
-/** MOCK until the admin phase (DELETE /api/admin/medicines/{id}). Does nothing yet. */
-export const deleteMedicine = () => mock({ ok: true })
+/** One record for the edit form, with raw text for every language. */
+export const getMedicineRecord = (id) => request(`/api/admin/medicines/${encodeURIComponent(id)}`)
 
-/** MOCK until the admin phase (POST /api/admin/medicines/{id}/codes). Does nothing yet. */
-export const linkCode = () => mock({ ok: true })
+const send = (method, path, body) => request(path, { method, body: JSON.stringify(body) })
+
+export const createMedicine = (record) => send('POST', '/api/admin/medicines', record)
+export const updateMedicine = (id, record) => send('PUT', `/api/admin/medicines/${encodeURIComponent(id)}`, record)
+export const deleteMedicine = (id) => request(`/api/admin/medicines/${encodeURIComponent(id)}`, { method: 'DELETE' })
+
+/** Rejects with fieldErrors(err).code = 'invalid_code' | 'duplicate_code' (err.detail.linkedTo names the owner). */
+export const linkCode = (id, code) => send('POST', `/api/admin/medicines/${encodeURIComponent(id)}/codes`, { code })
+export const unlinkCode = (id, code) =>
+  request(`/api/admin/medicines/${encodeURIComponent(id)}/codes/${encodeURIComponent(code)}`, { method: 'DELETE' })
+
+// FastAPI's own validation errors -> the same short codes our routes use.
+const PYDANTIC_CODES = { missing: 'required', string_too_short: 'required', string_too_long: 'too_long' }
+
+/**
+ * Turn an ApiError into { fieldName: errorCode }, e.g. { genericName: 'duplicate_record' }.
+ * Handles both our {fields: {...}} errors and FastAPI's list of {loc, type} errors.
+ */
+export function fieldErrors(err) {
+  const detail = err?.detail
+  if (detail?.fields) return detail.fields
+  if (Array.isArray(detail)) {
+    // loc looks like ['body', 'texts', 'en', 'uses']; drop 'body' to get 'texts.en.uses'
+    return Object.fromEntries(detail.map((e) => [e.loc.slice(1).join('.'), PYDANTIC_CODES[e.type] ?? 'invalid']))
+  }
+  return {}
+}
 
 /** MOCK until sign-in exists. Returns the signed-in admin. */
 export const getCurrentAdmin = () => mock(adminUser, 0)

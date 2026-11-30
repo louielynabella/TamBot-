@@ -13,6 +13,7 @@ import MedicinePage from './pages/personnel/MedicinePage.jsx'
 import SearchPage from './pages/personnel/SearchPage.jsx'
 
 import MedicineRecordsPage from './pages/admin/MedicineRecordsPage.jsx'
+import MedicineFormPage from './pages/admin/MedicineFormPage.jsx'
 import LookAlikePairsPage from './pages/admin/LookAlikePairsPage.jsx'
 import KioskStatusPage from './pages/admin/KioskStatusPage.jsx'
 import ActivityLogPage from './pages/admin/ActivityLogPage.jsx'
@@ -41,6 +42,9 @@ export default function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="medicines" replace />} />
           <Route path="medicines" element={<MedicineRecordsPage />} />
+          {/* Different keys so going from "new" to the saved record's page starts a fresh form. */}
+          <Route path="medicines/new" element={<MedicineFormPage key="new" />} />
+          <Route path="medicines/:id" element={<MedicineFormPage key="edit" />} />
           <Route path="look-alikes" element={<LookAlikePairsPage />} />
           <Route path="kiosk-status" element={<KioskStatusPage />} />
           <Route path="activity" element={<ActivityLogPage />} />

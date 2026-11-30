@@ -163,6 +163,8 @@ Useful dev URLs:
 | `GET /api/medicines/{id}?lang=en|fil|ceb` | live: one medicine + explanation (falls back to English) |
 | `GET /api/medicines/barcode/{code}` | live: 404 `not_found` if no verified medicine has that code |
 | `GET /api/admin/medicines` | live: all records, drafts included |
+| `POST /api/admin/medicines`, `GET/PUT/DELETE /api/admin/medicines/{id}` | live: create, read, update, delete (validated) |
+| `POST /api/admin/medicines/{id}/codes`, `DELETE .../codes/{code}` | live: link/unlink a barcode (GTIN-13 check digit, no duplicates) |
 | `GET /api/users`, `GET /api/users/me` | list is live (DB); `me` is fake until auth |
 | `GET /api/scans/current` | fake camera frame (`services/scanner.py`), codes matched against the DB |
 | `POST /api/ocr` | fake (`services/ocr.py`), raw image body |
@@ -170,7 +172,7 @@ Useful dev URLs:
 | `POST /api/voice/speak` | fake (`services/tts.py`) |
 
 Still mocked in `frontend/src/services/api.js` (each says which phase replaces it): voice
-listen/speak, power status, admin delete/link code, and the signed-in admin.
+listen/speak, power status, and the signed-in admin. Admin routes have no sign-in yet.
 
 ### Database tables
 

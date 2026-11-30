@@ -4,16 +4,17 @@ import './Input.css'
 
 /**
  * size: l (kiosk, Atkinson so medicine names stay legible) | m (admin)
+ * as: input | textarea | select. Same frame and states for all three, so forms look consistent.
  * `invalid` draws the error border; the message itself lives in FormField or the page.
  */
 const Input = forwardRef(function Input(
-  { size = 'l', icon, invalid = false, className = '', ...rest },
+  { size = 'l', as: Field = 'input', icon, invalid = false, className = '', ...rest },
   ref,
 ) {
   return (
-    <span className={`input input--${size} ${invalid ? 'input--error' : ''} ${className}`}>
+    <span className={`input input--${size} input--${Field} ${invalid ? 'input--error' : ''} ${className}`}>
       {icon && <Icon name={icon} size={size === 'l' ? 28 : 18} className="input__icon" />}
-      <input ref={ref} className="input__field" aria-invalid={invalid || undefined} {...rest} />
+      <Field ref={ref} className="input__field" aria-invalid={invalid || undefined} {...rest} />
     </span>
   )
 })

@@ -13,7 +13,7 @@ Kiosk parts use size **L/XL** (≥ 64 px targets); admin parts use **M/S** (≥ 
 | Atom | `DoseChip` | — | 05 |
 | Atom | `LanguageChip` | — | 05 |
 | Atom | `PowerIndicator` | mains · battery · low · critical (from %) | 05 |
-| Atom | `Input` | l (kiosk) · m (admin); focus/error/disabled | 05 |
+| Atom | `Input` | l (kiosk) · m (admin); focus/error/disabled; `as` input · textarea · select | 05 |
 | Atom | `KeyboardKey` | letter · wide | 05 |
 | Atom | `Tabs` | l (kiosk) · s (admin segmented) | 05 |
 | Atom | `Toggle`, `Checkbox` | — | 05 |
@@ -65,10 +65,14 @@ Kiosk parts use size **L/XL** (≥ 64 px targets); admin parts use **M/S** (≥ 
 | Medicine records (`/admin/medicines`) | AdminSidebar → SidebarItem, AdminHeader, Button(ghost S, primary S), DataTable, StatusChip(s), Button(text S, icon-only) for row actions* |
 | Delete record | Modal/DeleteRecord → Checkbox, Button(ghost S, danger S) |
 | Link code | Modal/LinkCode → FormField, Button(ghost S, primary S) |
+| Add / edit medicine (`/admin/medicines/new`, `/admin/medicines/:id`)\*\* | AdminHeader, InlineAlert(s), FormField (input, textarea), Toggle, Tabs(s), Input(select), Button(ghost S, primary S, secondary S, text S icon-only), Modal/LinkCode |
 | Look-alike pairs · Kiosk status · Activity log · Sign in | **No mockup yet**: shell + placeholder only |
 
-\* The mockup's table has no actions column. I added link/delete icon buttons per row so the
-Delete and Link code modals can be opened. Move them if the real design puts them elsewhere.
+\* The mockup's table has no actions column. Edit / link / delete icon buttons sit at the end of
+each row (agreed with the project owner).
 
-`StatCard`, `Toggle` and the admin `Tabs` appear on the sheets but on no admin screen yet;
-they are built and shown in the component gallery (`/dev/components`) until screens exist.
+\*\* No mockup: a full page built only from existing parts. Sections: details, kiosk visibility,
+EN/FIL/CEB text, look-alikes, barcodes.
+
+`StatCard` appears on the sheets but on no admin screen yet; it is built and shown in the
+component gallery (`/dev/components`) until a screen needs it.

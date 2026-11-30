@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Button from '../../components/atoms/Button.jsx'
+import InlineAlert from '../../components/molecules/InlineAlert.jsx'
 import StatusChip from '../../components/atoms/StatusChip.jsx'
 import AdminHeader from '../../components/organisms/AdminHeader.jsx'
 import DataTable from '../../components/organisms/DataTable.jsx'
@@ -8,6 +10,7 @@ import LinkCodeModal from '../../components/organisms/modals/LinkCodeModal.jsx'
 import en from '../../i18n/en.js'
 import { deleteMedicine, linkCode, listMedicineRecords } from '../../services/api.js'
 import { formatDate, timeAgo } from '../../services/format.js'
+import { linkErrorMessage } from './linkErrors.js'
 import './admin.css'
 
 const t = en
@@ -23,8 +26,16 @@ export default function MedicineRecordsPage() {
   const [data, setData] = useState({ records: [], total: 0, lastEdited: '' })
   const [modal, setModal] = useState(null) // { kind: 'delete' | 'link', record }
   const [linkError, setLinkError] = useState(null)
+  const [pageError, setPageError] = useState(null)
+  const navigate = useNavigate()
 
-  const load = useCallback(() => listMedicineRecords().then(setData), [])
+  const load = useCallback(
+    () =>
+      listMedicineRecords()
+        .then(setData)
+        .catch(() => setPageError(r.loadError)),
+    [],
+  )
   useEffect(() => {
     load()
   }, [load])
@@ -43,6 +54,7 @@ export default function MedicineRecordsPage() {
       align: 'right',
       render: (rec) => (
         <span className="records__actions">
+          <Button variant="text" size="s" icon="edit" iconOnly label={r.edit(rec.name)} onClick={() => navigate(`/admin/medicines/${rec.id}`)} />
           <Button variant="text" size="s" icon="link" iconOnly label={r.linkCode(rec.name)} onClick={() => setModal({ kind: 'link', record: rec })} />
           <Button variant="text" size="s" icon="trash" iconOnly label={r.delete(rec.name)} onClick={() => setModal({ kind: 'delete', record: rec })} />
         </span>
@@ -58,11 +70,14 @@ export default function MedicineRecordsPage() {
   return (
     <>
       <AdminHeader title={t.admin.nav.medicines} subtitle={r.subtitle(data.total, timeAgo(data.lastEdited) ?? '—')}>
-        {/* TODO: Export and Add medicine need their own screens/mockups */}
+        {/* TODO: Export has no mockup or spec yet (CSV? PDF?). */}
         <Button variant="ghost" size="s" icon="download">{r.export}</Button>
-        <Button variant="primary" size="s" icon="plus">{r.add}</Button>
+        <Button variant="primary" size="s" icon="plus" onClick={() => navigate('/admin/medicines/new')}>
+          {r.add}
+        </Button>
       </AdminHeader>
       <div className="admin-page">
+        {pageError && <InlineAlert tone="error" size="s" title={pageError} />}
         <DataTable caption={t.admin.nav.medicines} columns={columns} rows={data.records} emptyText={r.empty} />
       </div>
 
@@ -74,8 +89,14 @@ export default function MedicineRecordsPage() {
         cancelLabel={t.common.cancel}
         onCancel={close}
         onDelete={async () => {
-          await deleteMedicine(modal.record.id)
+          const id = modal.record.id
           close()
+          setPageError(null)
+          try {
+            await deleteMedicine(id)
+          } catch {
+            setPageError(r.deleteError)
+          }
           load()
         }}
       />
@@ -92,8 +113,8 @@ export default function MedicineRecordsPage() {
             reset()
             close()
             load()
-          } catch {
-            setLinkError(t.admin.linkModal.duplicate)
+          } catch (err) {
+            setLinkError(linkErrorMessage(err, t.admin.linkModal))
           }
         }}
       />
