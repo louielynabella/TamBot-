@@ -2,7 +2,9 @@
 // Medicine data is live (backend SQLite). Calls still marked "mock" are replaced in later phases.
 import { adminUser } from './mockData.js'
 
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+// Development: Vite (5173) and the API (8000) are separate. Production build: the backend serves
+// this app itself, so API calls go to the same address the page came from ('').
+const API_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8000' : '')
 
 /** Error with the HTTP status attached, so callers can tell "not found" (404) from "server down". */
 export class ApiError extends Error {

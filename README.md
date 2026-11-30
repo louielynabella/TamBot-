@@ -11,8 +11,9 @@ pairs, linked barcodes and kiosk status.
 It runs on a Raspberry Pi with a touchscreen, camera, mic and speaker, and is built to work
 **offline**: fonts, speech models and the database all live on the device.
 
-> Status: scaffold. The UI runs on mock data (`frontend/src/services/api.js`); hardware
-> features (scanning, OCR, voice) are stubs that return fake data until their packages are installed.
+> Status: all features work offline: medicine database + admin panel, barcode scanning,
+> label reading (OCR), read aloud (Piper) and English voice commands (Vosk). Still to come:
+> admin sign-in, UPS battery status, Filipino/Cebuano voices. See "Deploy on the Raspberry Pi".
 
 ## Folder structure
 
@@ -20,7 +21,7 @@ It runs on a Raspberry Pi with a touchscreen, camera, mic and speaker, and is bu
 TamBot/
 ├── backend/                 FastAPI + SQLite
 │   ├── app/
-│   │   ├── main.py          app setup, CORS, router registration
+│   │   ├── main.py          app setup, CORS, routers, serves frontend/dist in production
 │   │   ├── database.py      engine, session, Base
 │   │   ├── models.py        SQLAlchemy tables
 │   │   ├── routers/         one file per feature: health, users, scans, ocr, voice
@@ -28,13 +29,14 @@ TamBot/
 │   ├── models_data/         downloaded Vosk/Piper models (gitignored; see its README)
 │   ├── requirements.txt
 │   └── .env.example         copy to .env
+├── deploy/                  Raspberry Pi: setup-pi.sh (one-time setup), kiosk.sh (Chromium kiosk)
 ├── frontend/                React (Vite)
 │   └── src/
 │       ├── styles/          tokens.css (all colours/sizes), typography, global
 │       ├── components/      atoms / molecules / organisms (see COMPONENT-MAP.md)
 │       ├── layouts/         kiosk (personnel) and admin shells
 │       ├── pages/           personnel/, admin/, login, dev/ (component gallery)
-│       ├── services/        api.js (mock + live calls), mockData.js
+│       ├── services/        api.js (all backend calls), mockData.js (signed-in admin only)
 │       ├── i18n/            UI text (en; fil/ceb pending translation)
 │       └── assets/mascot/   mascot pose images (drop exports here)
 └── design/                  mockups and component sheets (reference only)
@@ -42,7 +44,9 @@ TamBot/
 
 ## Install order
 
-Install in this order. Steps 5–8 are not needed to run the UI; do them when you start that feature.
+Install in this order on the dev PC. Steps 5–8 add the system programs and model files the
+hardware features need; the kiosk still opens without them (each feature shows a clear message).
+On the Pi, `deploy/setup-pi.sh` does all of this.
 
 | # | What | Windows (dev) | Raspberry Pi OS Bookworm |
 |---|---|---|---|
@@ -75,24 +79,91 @@ npm install
 copy .env.example .env
 ```
 
-## Setup: Raspberry Pi
+## Deploy on the Raspberry Pi
 
-Target: Raspberry Pi OS Bookworm (64-bit), Python 3.11.
+Target: Raspberry Pi 4 or 5 (4 GB+), **Raspberry Pi OS Bookworm 64-bit with desktop**,
+touchscreen, USB webcam, USB microphone, speaker. On the Pi, the backend serves the built
+screens itself, and Chromium opens them full screen on boot: no Vite, no second terminal.
 
-```bash
-sudo apt update && sudo apt install -y git python3-venv
-git clone <repo-url> tambot && cd tambot
+1. **On your PC**, build the screens (Node isn't needed on the Pi this way):
 
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-python -m app.seed
-```
+   ```bash
+   cd frontend
+   npm run build          # creates frontend/dist/
+   ```
 
-For the frontend, either install Node LTS on the Pi and follow the frontend steps below, or
-run `npm run build` on your PC and copy `frontend/dist/` to the Pi.
+2. **On the Pi**, get the code and copy `frontend/dist/` from your PC into it:
+
+   ```bash
+   sudo apt update && sudo apt install -y git
+   git clone <repo-url> ~/tambot
+   # then from the PC, e.g.:  scp -r frontend/dist pi@<pi-address>:~/tambot/frontend/
+   ```
+
+3. **On the Pi**, run the setup script as the user that will log in to the kiosk:
+
+   ```bash
+   cd ~/tambot
+   ./deploy/setup-pi.sh                 # add --sample-data for the 11 test medicines
+   sudo reboot
+   ```
+
+   It installs the system packages (zbar, Tesseract, PortAudio, Chromium), creates
+   `backend/.venv` and installs `requirements.txt`, downloads the Vosk model and Piper voice
+   into `backend/models_data/`, creates `backend/.env` and the database, installs the
+   `tambot` systemd service (backend on port 8000, starts on boot, restarts if it crashes), and
+   makes the desktop log in automatically, never blank the screen and open
+   [deploy/kiosk.sh](deploy/kiosk.sh) (Chromium in kiosk mode at `/personnel`). Running it
+   again is safe.
+
+After the reboot the kiosk opens on its own. Useful commands on the Pi:
+
+| What | Command |
+|---|---|
+| Backend running? | `curl http://localhost:8000/api/health` |
+| Backend log (live) | `journalctl -u tambot -f` |
+| Restart backend after changes | `sudo systemctl restart tambot` |
+| Leave the kiosk (maintenance) | `pkill -f deploy/kiosk.sh; pkill chromium` (from SSH or a terminal) |
+| Admin panel | open http://localhost:8000/admin/medicines on the Pi |
+| Update | `git pull`, copy a fresh `frontend/dist/`, `./deploy/setup-pi.sh`, `sudo systemctl restart tambot` |
+
+**Security:** the admin panel has no sign-in yet, so the backend only listens on the Pi itself
+(`127.0.0.1`). `./deploy/setup-pi.sh --allow-lan` opens port 8000 to the network so the
+pharmacy can use the admin panel from a PC; only do that on a trusted network.
+
+### Must be tested on the real Pi
+
+Everything below works on the Windows dev PC, but depends on the Pi's hardware, OS image or
+speed, so check each one on the device before the thesis demo:
+
+1. **pip install on ARM**: `opencv-python-headless`, `onnxruntime` (Piper), `vosk` and
+   `pyzbar` all install from wheels on 64-bit Pi OS; watch step 3 of the script for errors.
+   32-bit Pi OS is not supported (no wheels for several of these).
+2. **Camera**: a USB webcam works through OpenCV directly. The **Pi Camera Module** does not
+   (Bookworm uses libcamera); it would need `picamera2` code in `services/camera.py`. Check the
+   preview on the scan screen and that boxes line up with the barcodes. Set `CAMERA_INDEX` in
+   `backend/.env` if the wrong camera opens.
+3. **Barcode speed**: how fast boxes appear with 1 and with 5 packages (the Pi decodes slower
+   than a PC; the screen asks about twice a second).
+4. **OCR speed and accuracy**: time from "Read label instead" to suggestions (expect 2-5 s on a
+   Pi 4) under the ward's lighting.
+5. **Read aloud**: first-play delay for a long medicine (expect several seconds on a Pi 4; repeat
+   plays are instant), and that sound comes out of the right speaker (set the default output in
+   the desktop's volume menu).
+6. **Microphone from the service**: the backend runs as a systemd service but uses the desktop's
+   sound server. Check that voice commands work **after a reboot without logging in by hand**,
+   and pick the right default input in the volume menu. If it can't find the mic, check
+   `journalctl -u tambot` for `microphone_unavailable`.
+7. **Voice accuracy** with real nurses, ward noise and the chosen mic, especially drug names the
+   model doesn't know (losartan, prednisolone, hydroxyzine...).
+8. **Kiosk start**: Chromium opens full screen on boot with no pop-ups, the screen never
+   blanks, a crash reopens it, swipes don't zoom or navigate back, and touch targets feel right
+   at the screen's real size. Hide the mouse pointer if one shows (desktop settings).
+9. **Memory and heat**: everything loaded at once (camera + Vosk + Piper + Chromium) stays under
+   the Pi's RAM (`free -h`) and doesn't throttle (`vcgencmd measure_temp`). A Pi 4 needs a heatsink/fan.
+10. **Power loss**: pull the plug while idle and while an admin saves; on restart the kiosk
+    comes back and the database is intact (`backend/tambot.db`). UPS battery status is still fake.
+11. **Offline**: unplug the network and repeat a scan, OCR, read aloud and a voice command.
 
 ## Run
 
@@ -146,6 +217,9 @@ npm run build      # production build into frontend/dist/
 npm run lint
 ```
 
+To try the production setup on your PC (what the Pi runs): `npm run build`, start the backend,
+and open http://localhost:8000/personnel; the backend then serves the built screens itself.
+
 **No microphone?** Set `VOICE_FAKE_TEXT=losartan` (or `help`, `scan`, `go back`, ...) in
 `backend/.env`: every voice command then "hears" that text. Nothing heard is saved.
 
@@ -166,6 +240,7 @@ Useful dev URLs:
 | Route | Status |
 |---|---|
 | `GET /api/health` | live |
+| `GET /` + any non-API path | the built screens from `frontend/dist/` (only after `npm run build`; production / Pi) |
 | `GET /api/health/power` | fake (UPS HAT not chosen) |
 | `GET /api/medicines?q=` | live: verified medicines, name search |
 | `GET /api/medicines/{id}?lang=en|fil|ceb` | live: one medicine + explanation (falls back to English) |
