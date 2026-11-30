@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 
 from . import models  # noqa: E402,F401  (registers tables on Base)
 from .database import Base, engine  # noqa: E402
-from .routers import health  # noqa: E402
+from .routers import health, ocr, scans, users, voice  # noqa: E402
 
 # Fine for a starter schema; switch to Alembic migrations once tables stabilise.
 Base.metadata.create_all(bind=engine)
@@ -30,4 +30,5 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(health.router)
+for r in (health, users, scans, ocr, voice):
+    app.include_router(r.router)

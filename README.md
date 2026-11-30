@@ -1,0 +1,143 @@
+# TamBot
+
+TamBot is a medicine-check kiosk for hospital ward staff. A nurse puts up to five medicine
+packages under the camera. TamBot reads the barcodes, shows each medicine's pharmacy-verified
+record and warns about look-alike/sound-alike (LASA) medicines before anything is given.
+It can read records aloud and take questions by voice, in English, Filipino and Cebuano.
+
+Pharmacy admins use a separate desktop/tablet screen to manage medicine records, look-alike
+pairs, linked barcodes and kiosk status.
+
+It runs on a Raspberry Pi with a touchscreen, camera, mic and speaker, and is built to work
+**offline**: fonts, speech models and the database all live on the device.
+
+> Status: scaffold. The UI runs on mock data (`frontend/src/services/api.js`); hardware
+> features (scanning, OCR, voice) are stubs that return fake data until their packages are installed.
+
+## Folder structure
+
+```
+TamBot/
+├── backend/                 FastAPI + SQLite
+│   ├── app/
+│   │   ├── main.py          app setup, CORS, router registration
+│   │   ├── database.py      engine, session, Base
+│   │   ├── models.py        SQLAlchemy tables
+│   │   ├── routers/         one file per feature: health, users, scans, ocr, voice
+│   │   └── services/        hardware code: scanner, ocr, stt, tts, power (stubs)
+│   ├── models_data/         downloaded Vosk/Piper models (gitignored; see its README)
+│   ├── requirements.txt
+│   └── .env.example         copy to .env
+├── frontend/                React (Vite)
+│   └── src/
+│       ├── styles/          tokens.css (all colours/sizes), typography, global
+│       ├── components/      atoms / molecules / organisms (see COMPONENT-MAP.md)
+│       ├── layouts/         kiosk (personnel) and admin shells
+│       ├── pages/           personnel/, admin/, login, dev/ (component gallery)
+│       ├── services/        api.js (mock + live calls), mockData.js
+│       ├── i18n/            UI text (en; fil/ceb pending translation)
+│       └── assets/mascot/   mascot pose images (drop exports here)
+└── design/                  mockups and component sheets (reference only)
+```
+
+## Install order
+
+Install in this order. Steps 5–8 are not needed to run the UI; do them when you start that feature.
+
+| # | What | Windows (dev) | Raspberry Pi OS Bookworm |
+|---|---|---|---|
+| 1 | Python 3.11, VS Code, Git | `winget install Python.Python.3.11 Microsoft.VisualStudioCode Git.Git` | Python 3.11 ships with Bookworm; `sudo apt install git python3-venv` |
+| 2 | Node.js LTS | `winget install OpenJS.NodeJS.LTS` | NodeSource LTS repo, or build the frontend on your PC and copy `dist/` |
+| 3 | React + react-router-dom | `cd frontend && npm install` (already in package.json) | same |
+| 4 | FastAPI stack | `pip install -r backend/requirements.txt` (in the venv) | same |
+| 5 | Scanning | uncomment `opencv-python`, `pyzbar` | `sudo apt install libzbar0`, then uncomment (use `opencv-python-headless`) |
+| 6 | OCR | Tesseract from the UB Mannheim installer, then `pytesseract` | `sudo apt install tesseract-ocr`, then `pytesseract` |
+| 7 | Voice input | uncomment `vosk`, `sounddevice`; download a Vosk model | `sudo apt install libportaudio2`, then same |
+| 8 | Voice output | uncomment `piper-tts`; download a Piper voice | same |
+
+Model downloads: see [backend/models_data/README.md](backend/models_data/README.md).
+After uncommenting a block in `requirements.txt`, re-run `pip install -r requirements.txt`.
+
+## Setup: Windows (development)
+
+```powershell
+# Backend
+cd backend
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+
+# Frontend (new terminal)
+cd frontend
+npm install
+copy .env.example .env
+```
+
+## Setup: Raspberry Pi
+
+Target: Raspberry Pi OS Bookworm (64-bit), Python 3.11.
+
+```bash
+sudo apt update && sudo apt install -y git python3-venv
+git clone <repo-url> tambot && cd tambot
+
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+For the frontend, either install Node LTS on the Pi and follow the frontend steps below, or
+run `npm run build` on your PC and copy `frontend/dist/` to the Pi.
+
+## Run
+
+**Backend** (from `backend/`, venv active):
+
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+API docs: http://localhost:8000/docs · health check: http://localhost:8000/api/health
+
+On the Pi, drop `--reload` and add `--host 0.0.0.0` only if another device needs to reach it.
+
+**Frontend** (from `frontend/`):
+
+```bash
+npm run dev        # http://localhost:5173
+npm run build      # production build into dist/
+npm run lint
+```
+
+Useful dev URLs:
+
+- `/personnel`: the kiosk (starts on the sleep screen)
+- `/admin/medicines`: admin records
+- `/dev/components`: every component and variant (dev builds only)
+- `?battery=6` or `?plugged=1`: simulate battery states on kiosk screens
+
+## API (current)
+
+| Route | Status |
+|---|---|
+| `GET /api/health` | live |
+| `GET /api/health/power` | fake (UPS HAT not chosen) |
+| `GET /api/users`, `GET /api/users/me` | list is live (DB); `me` is fake until auth |
+| `GET /api/scans/current` | fake (`services/scanner.py`) |
+| `POST /api/ocr` | fake (`services/ocr.py`), raw image body |
+| `POST /api/voice/listen` | fake (`services/stt.py`) |
+| `POST /api/voice/speak` | fake (`services/tts.py`) |
+
+Medicine record routes (`/api/medicines`, `/api/admin/medicines`) are still mocked in
+`frontend/src/services/api.js`; each mock has a `TODO(backend)` naming its route.
+
+## Rules for contributors
+
+- Colours and sizes come from `frontend/src/styles/tokens.css` only.
+- UI text goes in `frontend/src/i18n/`; medical text in Filipino/Cebuano must be written by a
+  native speaker and checked by Pharmacy, not machine-translated.
+- No secrets in code: use `backend/.env` (see `.env.example`).
+- Keep paths cross-platform (`pathlib`, no drive letters).
