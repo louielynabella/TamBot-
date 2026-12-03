@@ -233,7 +233,7 @@
 .ask__side {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-8);
   min-height: 0;
   overflow-y: auto;
 }
@@ -243,7 +243,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-8);
-  padding: var(--space-16);
+  padding: var(--space-12) var(--space-16);
   border-radius: var(--radius-20);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -273,7 +273,7 @@
 }
 
 .ask__suggestion {
-  min-height: 48px;
+  min-height: 44px;
   padding: var(--space-8) var(--space-16);
   border: 2px solid var(--color-border-control);
   border-radius: var(--radius-14);
@@ -334,6 +334,7 @@
 
 .ask__answer {
   align-self: flex-start;
+  min-width: min(100%, 480px); /* room for the Read aloud player */
   max-width: 88%;
   display: flex;
   flex-direction: column;

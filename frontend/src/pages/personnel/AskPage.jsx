@@ -48,7 +48,10 @@ export default function AskPage() {
   }, [id, language])
 
   // Newest message in view. Runs as answers stream in too.
-  useEffect(() => threadEnd.current?.scrollIntoView({ block: 'end', behavior: 'smooth' }), [messages])
+  useEffect(() => {
+    // Braces matter: newer browsers return a Promise from scrollIntoView, and an effect may only return a cleanup function.
+    threadEnd.current?.scrollIntoView({ block: 'end', behavior: 'smooth' })
+  }, [messages])
 
   const stopAudio = () => {
     if (player.current) {

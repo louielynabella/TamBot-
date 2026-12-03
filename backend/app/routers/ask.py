@@ -77,9 +77,13 @@ def _ai(d: dict, question: str, lang: str, speakable: bool):
     except ask.AiUnavailable as err:
         yield _line({"type": "error", "error": err.code})
         return
-    if answer.startswith(ask.NOT_IN_RECORD) or not ask.grounded(d, answer):
+    # Shown only if it answers what was asked, agrees with the record, AND at least one record
+    # line clearly supports it.
+    usable = not answer.startswith(ask.NOT_IN_RECORD) and ask.answers_question(question, answer) and ask.grounded(d, answer)
+    sources = ask.sources(d, answer) if usable else []
+    if not sources:
         yield _line({"type": "answer", "kind": "notInRecord", "speakable": speakable})
         return
     yield _line({"type": "start", "kind": "ai", "speakable": speakable})
     yield _line({"type": "delta", "text": answer})
-    yield _line({"type": "done", "sources": ask.sources(d, answer)})
+    yield _line({"type": "done", "sources": sources})
