@@ -152,9 +152,9 @@ def model_name() -> str:
 
 def record_text(d: dict) -> str:
     """The medicine record (catalog.detail output) as plain text for the prompt."""
+    # The look-alike warning is left out on purpose: it is already shown on the medicine page, and
+    # a small model tends to repeat it as the answer to unrelated questions.
     lines = [f"Medicine: {d['name']} {d['strength']} {d['form']} (generic: {d['generic']})"]
-    for other in d["lookAlikes"]:
-        lines.append(f"Look-alike warning: do not confuse with {other['name']} {other['strength']}.")
     for key in SECTIONS:
         if d["info"][key]:
             lines.append(f"{SECTION_TITLES[key]}:")
@@ -169,7 +169,7 @@ def stream_answer(d: dict, question: str, language: str):
         "model": model_name(),
         "stream": True,
         "keep_alive": "30m",  # keep the model in memory between questions (loading takes seconds)
-        "options": {"temperature": 0.1, "num_predict": 160},
+        "options": {"temperature": 0, "num_predict": 160},  # 0: same question, same answer
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT.format(language=LANGUAGE_NAMES.get(language, "English"))},
             {"role": "user", "content": f"MEDICINE RECORD:\n{record_text(d)}\n\nQUESTION: {question}"},
@@ -228,9 +228,12 @@ STOPWORDS = set(
     cause causes caused causing use used uses using take takes taken taking give gives given
     giving make makes help helps get gets need needs because due since therefore""".split()
 )
-# Words that flip a sentence's meaning. "avoid" isn't here: it's a meaningful word the record
-# itself must contain.
-NEGATIONS = {"not", "no", "never", "cannot", "cant", "dont", "doesnt", "isnt", "shouldnt", "mustnt"}
+# Words that make a sentence a "don't": "Avoid alcohol" and "Do not give with alcohol" both count,
+# so "Yes, it can be given with alcohol" fails against the record line "avoid alcohol".
+NEGATIONS = {
+    "not", "no", "never", "cannot", "cant", "dont", "doesnt", "isnt", "shouldnt", "mustnt",
+    "avoid", "avoided", "avoiding", "unsafe",
+}
 
 
 def _words(text: str) -> list[str]:
@@ -265,15 +268,22 @@ def _same_polarity(d: dict, answer: str) -> bool:
     """Each sentence of the answer says yes/no the same way as the record line closest to it, so
     "It does not cause dizziness" fails against "Dizziness", and "It can be used in pregnancy"
     fails against "Not for use in pregnancy"."""
-    lines = [line for s in SECTIONS for line in d["info"][s]]
-    for sentence in re.split(r"(?<=[.!?;])\s+", answer):
-        if not _words(sentence):
+    # Record lines split into clauses: "Causes drowsiness; avoid alcohol" is two separate claims.
+    clauses = [c for s in SECTIONS for line in d["info"][s] for c in line.split(";") if _words(c)]
+    # Answer split the same way: sentences, then the parts joined by "because", "due to", ";" ...
+    parts = re.split(r"(?<=[.!?;:])\s+|;|\b(?:because|due to|since|as it|while|which)\b", answer, flags=re.I)
+    for sentence in parts:
+        if not sentence or not _words(sentence):
             continue  # "Yes." on its own: the next sentence carries the meaning
         content = " ".join(_words(sentence))
-        best = max(lines, key=lambda line: fuzz.token_set_ratio(content, " ".join(_words(line))), default="")
+        scores = [(fuzz.token_set_ratio(content, " ".join(_words(c))), c) for c in clauses]
+        top = max((score for score, _ in scores), default=0)
+        if top < SOURCE_SCORE:
+            continue  # a filler part ("Caution:") that matches nothing; the word check covers it
         # A leading "Yes,"/"No," only answers the question; the rest of the sentence is the claim.
-        claim = re.sub(r"^\s*(yes|no)\b[,.]?", "", sentence, flags=re.I)
-        if _negated(claim) != _negated(best):
+        claim = _negated(re.sub(r"^\s*(yes|no)\b[,.]?", "", sentence, flags=re.I))
+        # Must agree with every clause that matches it best (on a tie, any disagreement blocks).
+        if any(_negated(c) != claim for score, c in scores if score == top):
             return False
     return True
 
@@ -283,11 +293,31 @@ SOURCE_SCORE = 55  # how closely a record line must match the answer to be liste
 
 def sources(d: dict, answer: str, limit: int = 2) -> list[dict]:
     """The record lines an AI answer is most likely based on: [{section, line}], best first.
-    Empty if no line matches well, which is itself a warning sign shown on the screen."""
+    Empty if no line matches well; the answer is then not shown. Compares meaningful words only,
+    so "Yes, it can cause a rash" finds "Skin rash (report it)"."""
+    content = " ".join(_words(answer))
     scored = [
-        (fuzz.token_set_ratio(_normalise(line), _normalise(answer)), section, line)
+        (fuzz.token_set_ratio(" ".join(_words(line)), content), section, line)
         for section in SECTIONS
         for line in d["info"][section]
     ]
-    scored.sort(reverse=True)
-    return [{"section": s, "line": line} for score, s, line in scored[:limit] if score >= SOURCE_SCORE]
+    scored.sort(key=lambda row: row[0], reverse=True)
+    return [{"section": s, "line": line} for score, s, line in scored[:limit] if content and score >= SOURCE_SCORE]
+
+
+# Everyday words in questions -> the word medicine records use. Add pairs as nurses use new ones.
+EVERYDAY_WORDS = {
+    "sleepy": "drowsiness", "drowsy": "drowsiness", "sleep": "drowsiness",
+    "dizzy": "dizziness", "elderly": "older", "seniors": "older", "old": "older",
+    "itchy": "itching", "itch": "itching", "nauseous": "nausea", "tired": "tiredness",
+    "fridge": "refrigerate", "hypertension": "blood",
+}
+
+
+def answers_question(question: str, answer: str) -> bool:
+    """The answer talks about what was asked: it shares a meaningful word with the question.
+    Stops on-record but off-topic answers ("Is alcohol OK?" -> "Use with care in older adults").
+    A question with no meaningful words of its own ("what about it?") can't be checked: allowed."""
+    asked = [EVERYDAY_WORDS.get(w, w) for w in _words(question)]
+    said = _words(answer)
+    return not asked or any(_same_word(q, a) for q in asked for a in said)

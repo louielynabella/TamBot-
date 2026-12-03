@@ -196,6 +196,9 @@ http://localhost:8000/docs. `--reload` restarts the server when you save a Pytho
 On Windows the reload sometimes stops at `Reloading...` and keeps serving the old code;
 if a change doesn't show up, press Ctrl+C and start it again.
 
+**Ask checks:** after changing `backend/app/services/ask.py`, run `python -m tests.check_ask` (in `backend/`,
+venv active). It checks that dose questions are refused and that wrong AI answers are blocked; no AI needed.
+
 **Sample data:** `python -m app.seed` adds 11 sample medicines (10 verified, 1 draft) once.
 `python -m app.seed --reset` wipes the medicine tables and seeds again. The text is general
 sample information for testing, **not** pharmacy-verified content.
