@@ -49,6 +49,17 @@ async def listen(db: Session = Depends(get_db)):
     return understand(db, heard)
 
 
+@router.post("/dictate")
+async def dictate():
+    """Listen on the kiosk microphone (English) and return what was said, without treating it as a
+    command. Used by the Ask screen's mic. Returns {heard}; same errors as /listen."""
+    try:
+        heard = await run_in_threadpool(stt.listen, [])
+    except stt.VoiceUnavailable as err:
+        raise HTTPException(status_code=409 if err.code == "busy" else 503, detail={"error": err.code}) from err
+    return {"heard": heard["text"]}
+
+
 @router.post("/listen/cancel", status_code=204)
 def cancel_listen():
     """Stop listening early (the Cancel button on the Listening screen)."""
@@ -81,5 +92,6 @@ async def read_medicine_aloud(medicine_id: int, lang: Language = "en", db: Sessi
 
 @router.post("/speak")
 async def speak(body: SpeakRequest):
-    """Any short text as speech (audio/wav). Used for testing voices."""
-    return await _wav(body.text, body.language)
+    """Any short text as speech (audio/wav). Used for Ask answers and for testing voices.
+    Units are written out first ("5 mg" is read as "5 milligrams")."""
+    return await _wav(tts.spoken(body.text), body.language)

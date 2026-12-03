@@ -61,12 +61,14 @@ export default function PersonnelLayout() {
     [t, language, setLanguage, power, voice.start, voice.setHandlers],
   )
 
-  const screenTitle = {
-    scan: t.scan.screen,
-    results: t.results.screen,
-    medicine: t.medicine.screen,
-    search: t.search.screen,
-  }[screen]
+  const screenTitle = pathname.endsWith('/ask')
+    ? t.ask.screen
+    : {
+        scan: t.scan.screen,
+        results: t.results.screen,
+        medicine: t.medicine.screen,
+        search: t.search.screen,
+      }[screen]
 
   const powerProps = {
     pluggedIn: power.pluggedIn,

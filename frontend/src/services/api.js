@@ -85,6 +85,56 @@ export const searchMedicines = async (query) => {
  */
 export const listenForVoice = () => request('/api/voice/listen', { method: 'POST' })
 
+/**
+ * Listen on the kiosk microphone and return what was said, not treated as a command (Ask screen).
+ * Resolves { heard } ("" if nobody spoke). Same errors as listenForVoice(); cancel with cancelListening().
+ */
+export const dictate = () => request('/api/voice/dictate', { method: 'POST' })
+
+/**
+ * Ask about one medicine. `ask` = { question } (typed or spoken) or { section } (suggested question).
+ * Calls onEvent(event) for each event as it arrives (the AI's answer comes in pieces):
+ *   { type: 'answer', kind: 'record' | 'refused' | 'notInRecord', section?, lines?, speakable }
+ *   { type: 'start', kind: 'ai', speakable } · { type: 'delta', text } · { type: 'done', sources }
+ *   { type: 'error', error: 'ai_unavailable' | 'ai_model_missing' }
+ * Resolves when the answer is complete. Rejects with ApiError if the request itself fails.
+ */
+export async function askAboutMedicine(medicineId, ask, lang, onEvent) {
+  const path = `/api/medicines/${encodeURIComponent(medicineId)}/ask`
+  const res = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...ask, lang }),
+  })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new ApiError(`POST ${path} failed: ${res.status}`, res.status, body.detail)
+  }
+  // Newline-delimited JSON: one event per line, possibly split across network chunks.
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buffer = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buffer += value
+    const lines = buffer.split('\n')
+    buffer = lines.pop()
+    lines.filter(Boolean).forEach((line) => onEvent(JSON.parse(line)))
+  }
+  if (buffer.trim()) onEvent(JSON.parse(buffer))
+}
+
+/** `text` as speech (WAV made offline by Piper), as an object URL for an <audio> element. */
+export async function speechUrl(text, lang = 'en') {
+  const res = await fetch(`${API_URL}/api/voice/speak`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, language: lang }),
+  })
+  if (!res.ok) throw new ApiError(`POST /api/voice/speak failed: ${res.status}`, res.status)
+  return URL.createObjectURL(await res.blob())
+}
+
 /** Stop a listenForVoice() early; it then resolves with heard = "". */
 export const cancelListening = () => request('/api/voice/listen/cancel', { method: 'POST' }).catch(() => {})
 
