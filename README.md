@@ -27,7 +27,7 @@ TamBot/
 │   │   ├── main.py          app setup, CORS, routers, serves frontend/dist in production
 │   │   ├── database.py      engine, session, Base
 │   │   ├── models.py        SQLAlchemy tables
-│   │   ├── routers/         one file per feature: health, users, scans, ocr, voice
+│   │   ├── routers/         one file per feature: health, users, medicines, ask, scans, ocr, voice
 │   │   └── services/        hardware code: camera, scanner, ocr, tts, stt (real); power (stub)
 │   ├── models_data/         downloaded Vosk/Piper models (gitignored; see its README)
 │   ├── requirements.txt
@@ -61,6 +61,7 @@ On the Pi, `deploy/setup-pi.sh` does all of this.
 | 6 | Label reading (OCR) | packages installed by step 4; install the **Tesseract** program (UB Mannheim installer, default folder) | `sudo apt install tesseract-ocr` |
 | 7 | Voice commands (Vosk) | installed by step 4; download the Vosk model into `backend/models_data/` | `sudo apt install libportaudio2`, then same |
 | 8 | Read aloud (Piper) | installed by step 4; download the voice into `backend/models_data/` | same |
+| 9 | Ask about a medicine (local AI) | `winget install Ollama.Ollama`, then `ollama pull qwen2.5:1.5b` (no account needed: choose "use Ollama locally") | `curl -fsSL https://ollama.com/install.sh \| sh`, then same pull (Pi 5, 8 GB) |
 
 Model downloads: see [backend/models_data/README.md](backend/models_data/README.md).
 After uncommenting a block in `requirements.txt`, re-run `pip install -r requirements.txt`.
@@ -162,7 +163,7 @@ speed, so check each one on the device before the thesis demo:
 8. **Kiosk start**: Chromium opens full screen on boot with no pop-ups, the screen never
    blanks, a crash reopens it, swipes don't zoom or navigate back, and touch targets feel right
    at the screen's real size. Hide the mouse pointer if one shows (desktop settings).
-9. **Memory and heat**: everything loaded at once (camera + Vosk + Piper + Chromium) stays under
+9. **Memory and heat**: everything loaded at once (camera + Vosk + Piper + Ollama + Chromium) stays under
    the Pi's RAM (`free -h`) and doesn't throttle (`vcgencmd measure_temp`). A Pi 4 needs a heatsink/fan.
 10. **Power loss**: pull the plug while idle and while an admin saves; on restart the kiosk
     comes back and the database is intact (`backend/tambot.db`). UPS battery status is still fake.
@@ -258,8 +259,10 @@ Useful dev URLs:
 | `POST /api/ocr/camera` | live: same, reading the label held in front of the kiosk camera (used by the scan screen) |
 | `POST /api/voice/listen` | live: records from the kiosk mic until the speaker stops (English, Vosk) and returns `{heard, intent: scan \| readAgain \| goBack \| help \| medicine \| unknown, medicine, soundsLike}`; 503 `voice_model_missing` / `microphone_unavailable`, 409 `busy` |
 | `POST /api/voice/listen/cancel` | live: stop listening early |
+| `POST /api/voice/dictate` | live: records a question from the kiosk mic and returns `{heard}` (Ask screen); same errors as `/listen` |
+| `POST /api/medicines/{id}/ask` | live: `{question}` or `{section}`, `lang`. Streams NDJSON events: an exact record section, a refusal (dose / patient / diagnosis), "not in record", or a local-AI answer (Ollama) shown only if it matches the record, with its source lines. See `backend/app/services/ask.py` |
 | `GET /api/voice/medicines/{id}?lang=` | live: the medicine's explanation as speech (`audio/wav`, Piper, cached); languages without a voice are read in English (`Content-Language` says which); 503 `voice_missing` |
-| `POST /api/voice/speak` | live: any text as speech (`audio/wav`), for trying voices |
+| `POST /api/voice/speak` | live: any text as speech (`audio/wav`); used for Ask answers |
 
 Still mocked in `frontend/src/services/api.js` (each says which phase replaces it): power status, and the signed-in admin. Admin routes have no sign-in yet.
 

@@ -9,6 +9,7 @@ import WelcomePage from './pages/personnel/WelcomePage.jsx'
 import HomePage from './pages/personnel/HomePage.jsx'
 import ScanPage from './pages/personnel/ScanPage.jsx'
 import ScanResultsPage from './pages/personnel/ScanResultsPage.jsx'
+import AskPage from './pages/personnel/AskPage.jsx'
 import MedicinePage from './pages/personnel/MedicinePage.jsx'
 import SearchPage from './pages/personnel/SearchPage.jsx'
 
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="scan" element={<ScanPage />} />
           <Route path="results" element={<ScanResultsPage />} />
           <Route path="medicine/:id" element={<MedicinePage />} />
+          <Route path="medicine/:id/ask" element={<AskPage />} />
           <Route path="search" element={<SearchPage />} />
         </Route>
 

@@ -28,6 +28,7 @@ done
 VOSK_MODEL=vosk-model-small-en-us-0.15
 PIPER_VOICE=en_US-lessac-medium
 PIPER_URL=https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium
+OLLAMA_MODEL=qwen2.5:1.5b # keep in step with OLLAMA_MODEL in backend/.env.example
 
 step() { printf '\n\033[1;36m== %s\033[0m\n' "$*"; }
 fail() { printf '\n\033[1;31mSTOPPED: %s\033[0m\n' "$*"; exit 1; }
@@ -56,7 +57,7 @@ step "3/9 Python packages (backend/.venv)"
 "$BACKEND/.venv/bin/pip" install -r "$BACKEND/requirements.txt"
 
 # ---------------------------------------------------------------------------
-step "4/9 Speech models (backend/models_data)"
+step "4/9 Speech models (backend/models_data) and local AI (Ollama)"
 if [[ -d "$MODELS/$VOSK_MODEL/am" ]]; then
   echo "Vosk model already there."
 else
@@ -66,6 +67,18 @@ fi
 for f in "$PIPER_VOICE.onnx" "$PIPER_VOICE.onnx.json"; do
   if [[ -s "$MODELS/$f" ]]; then echo "$f already there."; else curl -fL --retry 3 -o "$MODELS/$f" "$PIPER_URL/$f"; fi
 done
+
+# Local AI for "Ask about this medicine". Ollama's installer adds its own systemd service
+# (ollama.service, localhost:11434 only). Needs a Pi 5 with 8 GB; without it, Ask still answers
+# suggested and clearly matched questions from the record.
+if command -v ollama >/dev/null; then
+  echo "Ollama already installed."
+else
+  curl -fsSL https://ollama.com/install.sh | sh
+fi
+sudo systemctl enable --now ollama
+for _ in $(seq 1 30); do curl -fs http://127.0.0.1:11434/api/version >/dev/null && break; sleep 1; done
+ollama pull "$OLLAMA_MODEL"
 
 # ---------------------------------------------------------------------------
 step "5/9 Settings (backend/.env)"

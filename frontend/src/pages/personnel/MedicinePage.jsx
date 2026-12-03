@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import Button from '../../components/atoms/Button.jsx'
 import DoseChip from '../../components/atoms/DoseChip.jsx'
@@ -28,30 +28,13 @@ export default function MedicinePage() {
   // language, so switching either shows the idle state without an extra effect.
   const [audio, setAudio] = useState({ key: null, status: 'idle', elapsed: 0, duration: 0 })
   const player = useRef(null) // the <audio> element (created on first play)
-
-  // Re-fetch when the language changes so the explanation switches too.
-  useEffect(() => {
-    let current = true
-    getMedicine(id, language)
-      .then((m) => current && setMedicine(m))
-      .catch(() => current && setFailedKey(`${id}:${language}`))
-    return () => {
-      current = false
-    }
-  }, [id, language])
-
-  // Silence the clip when the medicine or language changes, and when leaving the page.
-  useEffect(
-    () => () => {
-      player.current?.pause()
-      player.current = null
-    },
-    [id, language],
-  )
+  // Coming Back from Ask: this page was already read aloud, so don't start again.
+  const alreadyRead = useRef(Boolean(state?.alreadyRead))
 
   const update = (changes) => setAudio((a) => ({ ...a, ...changes }))
 
-  const play = () => {
+  const play = useCallback(() => {
+    const update = (changes) => setAudio((a) => ({ ...a, ...changes }))
     let el = player.current
     if (!el) {
       // The backend makes the WAV with Piper (a few seconds the first time, then cached).
@@ -68,12 +51,38 @@ export default function MedicinePage() {
         update({ status: 'error' })
       })
       player.current = el
-      setAudio({ key: requestKey, status: 'loading', elapsed: 0, duration: 0 })
+      setAudio({ key: `${id}:${language}`, status: 'loading', elapsed: 0, duration: 0 })
     } else {
       update({ status: 'playing' }) // resume after pause
     }
     el.play().catch(() => {}) // a failed load is reported by the 'error' event above
-  }
+  }, [id, language])
+
+  // Re-fetch when the language changes so the explanation switches too. Once it has loaded, read
+  // it aloud straight away. The kiosk's Chromium allows this without a tap (deploy/kiosk.sh); in a
+  // normal browser the tap that opened the page counts.
+  useEffect(() => {
+    let current = true
+    getMedicine(id, language)
+      .then((m) => {
+        if (!current) return
+        setMedicine(m)
+        if (!alreadyRead.current) play()
+      })
+      .catch(() => current && setFailedKey(`${id}:${language}`))
+    return () => {
+      current = false
+    }
+  }, [id, language, play])
+
+  // Silence the clip when the medicine or language changes, and when leaving the page.
+  useEffect(
+    () => () => {
+      player.current?.pause()
+      player.current = null
+    },
+    [id, language],
+  )
 
   const pause = () => {
     player.current?.pause()
@@ -123,6 +132,7 @@ export default function MedicinePage() {
   const audioLabels = {
     ...t.medicine.audio,
     description: null,
+    read: sound.status === 'paused' ? t.medicine.audio.resume : t.medicine.audio.read,
     playing: sound.status === 'loading' ? t.medicine.audio.preparing : t.medicine.audio.playing,
   }
 
@@ -181,6 +191,19 @@ export default function MedicinePage() {
         </p>
         <div className="medicine__side-actions">
           {!busy && <AudioPlayer playing={false} labels={audioLabels} onPlay={play} />}
+          <Button
+            variant="secondary"
+            size="l"
+            icon="mic"
+            fullWidth
+            onClick={() => {
+              // Mark this page as already read, so coming Back from Ask doesn't read it aloud again.
+              navigate('.', { replace: true, state: { ...state, alreadyRead: true } })
+              navigate(`/personnel/medicine/${id}/ask`)
+            }}
+          >
+            {t.ask.open}
+          </Button>
           <Button variant="ghost" size="l" icon="back" fullWidth onClick={() => (fromResults ? navigate('/personnel/results') : navigate(-1))}>
             {fromResults ? t.medicine.back : t.medicine.backGeneric}
           </Button>

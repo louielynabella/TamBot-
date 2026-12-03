@@ -63,7 +63,7 @@ SPOKEN_FORMS = [
 ]
 
 
-def _spoken(text: str) -> str:
+def spoken(text: str) -> str:
     for pattern, said in SPOKEN_FORMS:
         text = pattern.sub(said, text)
     return text
@@ -82,7 +82,7 @@ def medicine_script(d: dict, language: str) -> str:
         if lines:
             # A full stop after each line makes Piper pause between bullet points.
             parts.append(words[key] + " " + " ".join(line.rstrip(".") + "." for line in lines))
-    return _spoken(" ".join(parts))
+    return spoken(" ".join(parts))
 
 
 _voices: dict[Path, object] = {}
