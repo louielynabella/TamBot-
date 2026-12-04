@@ -26,6 +26,11 @@ python-multipart==0.0.34
 # --- Read aloud / text-to-speech (Phase 5) ---
 # Offline neural voices; pulls in onnxruntime. Needs a voice in backend/models_data/.
 piper-tts==1.8.0
+# Filipino and Cebuano voices (Meta MMS-TTS; Piper has none). Needs the mms-tts-tgl and
+# mms-tts-ceb folders in backend/models_data/ (see its README). torch is the big one
+# (~200 MB on Windows; the CPU build on the Pi). Without these, those languages are read in English.
+torch==2.15.0
+transformers==5.26.0
 
 # --- Voice commands / speech-to-text (Phase 6) ---
 # Offline recogniser; needs a Vosk model in backend/models_data/ (see models_data/README.md).

@@ -78,6 +78,23 @@ def info(m: Medicine, language: str) -> dict:
     return out
 
 
+def translated(m: Medicine, language: str, fields: tuple[str, ...] | None = None) -> bool:
+    """True if every English section (or just `fields`, JSON keys) also has text in `language`.
+
+    Read aloud uses it to pick a voice: a Tagalog voice must not read English fallback text.
+    """
+    if language == FALLBACK_LANGUAGE:
+        return True
+    by_lang = {t.language: t for t in m.texts}
+    wanted, english = by_lang.get(language), by_lang.get(FALLBACK_LANGUAGE)
+    for column, key in TEXT_FIELDS.items():
+        if fields is not None and key not in fields:
+            continue
+        if english is not None and _lines(getattr(english, column, "")) and not (wanted and _lines(getattr(wanted, column, ""))):
+            return False
+    return True
+
+
 def detail(db: Session, m: Medicine, language: str) -> dict:
     pairs = look_alike_map(db)
     others = pairs.get(m.id, [])

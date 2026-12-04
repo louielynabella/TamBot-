@@ -67,6 +67,14 @@ fi
 for f in "$PIPER_VOICE.onnx" "$PIPER_VOICE.onnx.json"; do
   if [[ -s "$MODELS/$f" ]]; then echo "$f already there."; else curl -fL --retry 3 -o "$MODELS/$f" "$PIPER_URL/$f"; fi
 done
+# Filipino and Cebuano voices (Meta MMS-TTS, non-commercial licence; see models_data/README.md)
+for m in mms-tts-tgl mms-tts-ceb; do
+  if [[ -s "$MODELS/$m/config.json" ]]; then
+    echo "$m already there."
+  else
+    "$BACKEND/.venv/bin/python" -c "from huggingface_hub import snapshot_download; snapshot_download('facebook/$m', local_dir='$MODELS/$m', allow_patterns=['*.json', '*.safetensors'])"
+  fi
+done
 
 # Local AI for "Ask about this medicine". Ollama's installer adds its own systemd service
 # (ollama.service, localhost:11434 only). Needs a Pi 5 with 8 GB; without it, Ask still answers

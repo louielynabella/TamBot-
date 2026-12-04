@@ -66,11 +66,15 @@ Pick a task, tell the group you've taken it, and keep each change small. In orde
       Module would need extra code in `backend/app/services/camera.py`.
 - [ ] **UPS HAT model**, so the battery indicator can show real values (`backend/app/services/power.py`).
 - [ ] **Filipino and Cebuano**:
-  - Screen words: add `frontend/src/i18n/fil.js` and `ceb.js`, copying `en.js`. They should
-    be written by native speakers and checked with Pharmacy.
+  - Screen words: `frontend/src/i18n/fil.js` and `ceb.js` exist as drafts. Native speakers
+    should read every line (on the kiosk, in both languages) and fix the wording, then check
+    the safety messages (refusals, look-alike warning) with Pharmacy. Also check the
+    Tagalog/Bisaya question words (`LOCAL_WORDS` in `backend/app/services/ask.py`).
   - Medicine text: Pharmacy enters it in the admin panel's FIL / CEB tabs.
-  - Read aloud: Piper has no Filipino or Cebuano voice, so those are read in **English** for
-    now. Is that acceptable, or should we hide the button?
+  - Read aloud: Filipino and Cebuano use Meta's MMS-TTS voices (offline, non-commercial licence).
+    A medicine is read in those languages only once Pharmacy has entered its text in them;
+    until then it is read in English. Native speakers should check the draft section words
+    (`SECTION_WORDS` in `backend/app/services/tts.py`).
   - Voice commands: English only, because no offline model exists for Filipino or Cebuano.
 - [ ] **Export button** in the admin panel: what should it export (CSV? PDF?) and for whom?
 
@@ -116,7 +120,7 @@ Pick a task, tell the group you've taken it, and keep each change small. In orde
 1. **Fully offline.** No cloud services, ever. Store **no patient data** (no names, no
    prescriptions, no scan history linked to a person). Camera frames and audio are never saved.
 2. **Don't redesign.** Use the existing components and the tokens in `tokens.css`. Never
-   type a colour or size directly. All screen text goes in `i18n/en.js`.
+   type a colour or size directly. All screen text goes in `i18n/en.js`, `fil.js` and `ceb.js`.
 3. **New package? Ask the group first**, then add it, pinned, to `backend/requirements.txt` or
    `frontend/package.json`. Remember it must also work on the Pi (ARM, 64-bit).
 4. **Python 3.11** for the backend venv (same as the Pi).

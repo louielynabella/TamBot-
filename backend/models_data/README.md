@@ -36,11 +36,36 @@ Which voice:
   `en_US-ryan-medium` (male), `en_GB-alba-medium` (British). Avoid `-high` voices on the Pi
   (about 2x slower); `-low` voices are faster but sound rougher.
 - **Filipino and Cebuano: Piper has no voice** (checked against the official voice list,
-  `voices.json`, Nov 2026). Until one exists, the kiosk reads those languages' medicines in
-  **English** (English text, English voice). If a voice is trained or published later, put it
-  here and set `PIPER_VOICE_FIL=` / `PIPER_VOICE_CEB=` in `backend/.env`; the section words
-  ("Uses.", "Precautions.", ...) for that language go in `SECTION_WORDS` in
-  `backend/app/services/tts.py`.
+  `voices.json`, Nov 2026), so these use Meta's MMS-TTS instead (next section).
+
+## Voice output: MMS-TTS (Filipino and Cebuano)
+
+Meta's MMS-TTS has offline voices for Tagalog (`facebook/mms-tts-tgl`) and Cebuano
+(`facebook/mms-tts-ceb`). They need PyTorch and Transformers (in `requirements.txt`).
+
+1. Download each model folder (~145 MB each) once, with the backend venv active:
+
+```
+python -c "from huggingface_hub import snapshot_download as d; [d(f'facebook/{m}', local_dir=f'models_data/{m}', allow_patterns=['*.json', '*.safetensors']) for m in ('mms-tts-tgl', 'mms-tts-ceb')]"
+```
+
+```
+backend/models_data/mms-tts-tgl/   config.json  model.safetensors  vocab.json ...
+backend/models_data/mms-tts-ceb/
+```
+
+2. The folder names are the defaults (`MMS_VOICE_FIL=mms-tts-tgl`, `MMS_VOICE_CEB=mms-tts-ceb`
+   in `backend/.env`); nothing to set unless you rename them.
+
+- **Licence: CC BY-NC 4.0 (non-commercial only).** Fine for the thesis; selling TamBot or using
+  it commercially would need a different voice.
+- **When they are used:** a medicine is read in Filipino or Cebuano only if Pharmacy has entered
+  its text in that language (every section). Otherwise it is read in English by Piper, so the
+  voice never reads English text with a Tagalog accent, or a mix of both.
+- The words spoken between sections ("Paano inumin.", "Unsaon pag-inom." ...) are drafts in
+  `SECTION_WORDS` in `backend/app/services/tts.py`: have native speakers check them.
+- Numbers are said in English words ("thirty"), the way they are usually said in Filipino and
+  Cebuano speech about medicines; MMS voices can't read digits.
 
 Check the licence of each voice/model before shipping it on the kiosk.
 
