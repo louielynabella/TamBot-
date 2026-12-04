@@ -1,6 +1,7 @@
 // All visible UI text lives here so components stay text-free and the kiosk can switch language.
 // Medicine names and doses are data (from the API), never translated.
 const en = {
+  code: 'en', // the language these strings are in (Read aloud uses it to pick the voice)
   brand: 'TamBot',
   common: {
     home: 'Home',
@@ -128,13 +129,20 @@ const en = {
       ai: 'AI answer from the record',
       refused: 'Not available in TamBot',
       notInRecord: 'Not in TamBot’s record',
+      greeting: 'TamBot',
+      unclear: 'Didn’t understand',
+      lines: 'From the verified record',
       error: 'Can’t answer right now',
     },
     refused: 'TamBot does not give doses or patient-specific advice. Check the prescription, or ask the prescriber or Pharmacy.',
     notInRecord: 'This medicine’s record doesn’t answer that. Ask Pharmacy.',
+    greeting: (name) => `Hello! I’m TamBot. Ask me about ${name}: what it’s for, how to take it, its side effects or storage. Or tap a suggested question.`,
+    unclear: (name) => `Sorry, I didn’t understand that. I can only answer questions about ${name}. Try asking what it’s for, how to take it or its side effects, or tap a suggested question.`,
     recordSource: (section, date) => `${section} section · verified record · ${date}`,
     aiSource: 'Based on these lines of the verified record:',
+    linesIntro: 'TamBot couldn’t form a sure answer. These lines of the record mention it:',
     aiNoSource: 'No matching line was found in the record. Check this answer with Pharmacy.',
+    notTranslated: (language) => `Shown in English: this medicine’s record isn’t in ${language} yet. Questions can be in any language.`,
     readAgain: 'Read again',
     errors: {
       ai_unavailable: 'The AI isn’t running on this kiosk. Tap a suggested question, or ask the admin.',

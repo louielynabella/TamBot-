@@ -37,10 +37,18 @@ def ask_about_medicine(medicine_id: int, body: AskRequest, db: Session = Depends
       {"type": "answer", "kind": "record", "section", "lines"}   exact text of one section
       {"type": "answer", "kind": "refused"}                       dose / patient / diagnosis question
       {"type": "answer", "kind": "notInRecord"}                   the record doesn't say
+      {"type": "answer", "kind": "greeting"}                      "hi", "thanks", "salamat"...
+      {"type": "answer", "kind": "unclear"}                       not a question about this medicine
+      {"type": "answer", "kind": "lines", "sources"}              no sure AI answer: the record lines
+                                                                  that mention the question's subject
       {"type": "start", "kind": "ai"}, then {"type": "delta", "text"}..., then
       {"type": "done", "sources": [{"section", "line"}]}          AI answer and the lines it is based on
       {"type": "error", "error": "ai_unavailable" | "ai_model_missing"}
-    Every answer event also has "speakable": whether Read aloud has a voice for `lang`.
+    "record" and "ai" events also have "answerLang", the language the answer is written in, and
+    "speechLang", the language to read it aloud in (null when no voice can read it).
+    The answer is in `lang` only when Pharmacy has entered the record in `lang`; otherwise it is in
+    English (the AI never translates medical text itself). Questions may be in any of the three.
+    "refused", "notInRecord", "greeting" and "unclear" are fixed screen messages: the kiosk reads them in its own text's language.
     """
     question = (body.question or "").strip()
     if not question and not body.section:
@@ -49,41 +57,73 @@ def ask_about_medicine(medicine_id: int, body: AskRequest, db: Session = Depends
     if m is None:
         raise HTTPException(404, {"error": "not_found", "id": medicine_id})
     d = catalog.detail(db, m, body.lang)
-    speakable = tts.speech_language(body.lang) == body.lang
+
+    def voice(lang: str) -> str | None:
+        return lang if tts.speech_language(lang) == lang else None
 
     def record(section: str) -> dict:
         if not d["info"][section]:
-            return {"type": "answer", "kind": "notInRecord", "speakable": speakable}
-        return {"type": "answer", "kind": "record", "section": section, "lines": d["info"][section], "speakable": speakable}
+            return {"type": "answer", "kind": "notInRecord"}
+        # Exact record text: in `lang` only if that section is really translated (else it is English).
+        lang = body.lang if catalog.translated(m, body.lang, (section,)) else "en"
+        return {
+            "type": "answer", "kind": "record", "section": section, "lines": d["info"][section],
+            "answerLang": lang, "speechLang": voice(lang),
+        }
 
     def events():
         if body.section:
             yield _line(record(body.section))
         elif ask.is_refused(question):
-            yield _line({"type": "answer", "kind": "refused", "speakable": speakable})
+            yield _line({"type": "answer", "kind": "refused"})
+        elif ask.is_greeting(question):
+            yield _line({"type": "answer", "kind": "greeting"})
         elif section := ask.match_section(question):
             yield _line(record(section))
+        elif ask.is_unclear(question):
+            yield _line({"type": "answer", "kind": "unclear"})
         else:
-            yield from _ai(d, question, body.lang, speakable)
+            # The AI answers in the language of the record it is given: `lang` if the whole record is
+            # translated, else English. Its answer is checked against that same text.
+            lang = body.lang if catalog.translated(m, body.lang) else "en"
+            yield from _ai(d if lang == body.lang else catalog.detail(db, m, "en"), question, lang, voice(lang))
 
     return StreamingResponse(events(), media_type="application/x-ndjson")
 
 
-def _ai(d: dict, question: str, lang: str, speakable: bool):
+def _ai(d: dict, question: str, lang: str, speech_lang: str | None):
     # The whole answer is checked against the record before any of it is shown, so a wrong
     # answer never reaches the screen (answers are one to three sentences, so the wait is short).
     try:
         answer = "".join(ask.stream_answer(d, question, lang)).strip()
     except ask.AiUnavailable as err:
-        yield _line({"type": "error", "error": err.code})
+        # No AI: record lines that mention the question's subject still help, if there are any.
+        yield _line(_fallback(d, question, lang, speech_lang) or {"type": "error", "error": err.code})
         return
     # Shown only if it answers what was asked, agrees with the record, AND at least one record
     # line clearly supports it.
-    usable = not answer.startswith(ask.NOT_IN_RECORD) and ask.answers_question(question, answer) and ask.grounded(d, answer)
+    usable = (
+        not answer.startswith(ask.MARKERS)
+        and ask.answers_question(question, answer)
+        and ask.grounded(d, answer)
+    )
     sources = ask.sources(d, answer) if usable else []
     if not sources:
-        yield _line({"type": "answer", "kind": "notInRecord", "speakable": speakable})
+        # Off topic, not in the record, or an answer that failed the check (often a bare "No.").
+        unclear = answer.startswith(ask.OFF_TOPIC) or not ask.looks_like_question(question)
+        yield _line(
+            _fallback(d, question, lang, speech_lang)
+            or {"type": "answer", "kind": "unclear" if unclear else "notInRecord"}
+        )
         return
-    yield _line({"type": "start", "kind": "ai", "speakable": speakable})
+    yield _line({"type": "start", "kind": "ai", "answerLang": lang, "speechLang": speech_lang})
     yield _line({"type": "delta", "text": answer})
     yield _line({"type": "done", "sources": sources})
+
+
+def _fallback(d: dict, question: str, lang: str, speech_lang: str | None) -> dict | None:
+    """The exact record lines that mention what was asked, or None if no line does."""
+    lines = ask.matching_lines(d, question)
+    if not lines:
+        return None
+    return {"type": "answer", "kind": "lines", "sources": lines, "answerLang": lang, "speechLang": speech_lang}

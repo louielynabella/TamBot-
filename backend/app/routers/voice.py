@@ -80,13 +80,14 @@ async def _wav(text: str, language: str) -> Response:
 async def read_medicine_aloud(medicine_id: int, lang: Language = "en", db: Session = Depends(get_db)):
     """A verified medicine's explanation as speech (audio/wav), for the kiosk "Read aloud" button.
 
-    Languages without a Piper voice are read in English (English text, English voice).
+    Read in `lang` only if this kiosk has a voice for it AND the record is fully translated into
+    it; otherwise in English (English text, English voice), never a mix.
     503 {"error": "voice_missing"} if the voice file isn't in backend/models_data/.
     """
     m = catalog.get(db, medicine_id)
     if m is None:
         raise HTTPException(status_code=404, detail={"error": "not_found"})
-    spoken = tts.speech_language(lang)
+    spoken = tts.speech_language(lang) if catalog.translated(m, lang) else "en"
     return await _wav(tts.medicine_script(catalog.detail(db, m, spoken), spoken), spoken)
 
 

@@ -12,8 +12,11 @@ It runs on a Raspberry Pi with a touchscreen, camera, mic and speaker, and is bu
 **offline**: fonts, speech models and the database all live on the device.
 
 > Status: all features work offline: medicine database + admin panel, barcode scanning,
-> label reading (OCR), read aloud (Piper) and English voice commands (Vosk). Still to come:
-> admin sign-in, UPS battery status, Filipino/Cebuano voices. See "Deploy on the Raspberry Pi".
+> label reading (OCR), read aloud (Piper for English, MMS-TTS for Filipino/Cebuano), English voice
+> commands (Vosk), Ask about a medicine (local AI), and kiosk screens in English, Filipino and
+> Cebuano (Filipino/Cebuano text is a draft for native speakers to check). Still to come: admin
+> sign-in, UPS battery status, Filipino/Cebuano medicine text (entered by Pharmacy).
+> See "Deploy on the Raspberry Pi".
 
 **New to the project? Start with [NEXT-STEPS.md](NEXT-STEPS.md)**: what works, how to get
 it running, and the team's to-do list.
@@ -29,7 +32,8 @@ TamBot/
 │   │   ├── models.py        SQLAlchemy tables
 │   │   ├── routers/         one file per feature: health, users, medicines, ask, scans, ocr, voice
 │   │   └── services/        hardware code: camera, scanner, ocr, tts, stt (real); power (stub)
-│   ├── models_data/         downloaded Vosk/Piper models (gitignored; see its README)
+│   ├── models_data/         downloaded Vosk, Piper and MMS-TTS models (gitignored; see its README)
+│   ├── tests/               check_ask.py: safety checks for Ask (python -m tests.check_ask)
 │   ├── requirements.txt
 │   └── .env.example         copy to .env
 ├── deploy/                  Raspberry Pi: setup-pi.sh (one-time setup), kiosk.sh (Chromium kiosk)
@@ -40,7 +44,7 @@ TamBot/
 │       ├── layouts/         kiosk (personnel) and admin shells
 │       ├── pages/           personnel/, admin/, login, dev/ (component gallery)
 │       ├── services/        api.js (all backend calls), mockData.js (signed-in admin only)
-│       ├── i18n/            UI text (en; fil/ceb pending translation)
+│       ├── i18n/            kiosk screen text: en.js, fil.js, ceb.js (fil/ceb: drafts to review)
 │       └── assets/mascot/   mascot pose images (drop exports here)
 └── design/                  mockups and component sheets (reference only)
 ```
@@ -60,28 +64,108 @@ On the Pi, `deploy/setup-pi.sh` does all of this.
 | 5 | Scanning | installed by step 4. pyzbar also needs the **Visual C++ 2013 x64 runtime** (`vcredist_x64.exe` from Microsoft) | `sudo apt install libzbar0` |
 | 6 | Label reading (OCR) | packages installed by step 4; install the **Tesseract** program (UB Mannheim installer, default folder) | `sudo apt install tesseract-ocr` |
 | 7 | Voice commands (Vosk) | installed by step 4; download the Vosk model into `backend/models_data/` | `sudo apt install libportaudio2`, then same |
-| 8 | Read aloud (Piper) | installed by step 4; download the voice into `backend/models_data/` | same |
-| 9 | Ask about a medicine (local AI) | `winget install Ollama.Ollama`, then `ollama pull qwen2.5:1.5b` (no account needed: choose "use Ollama locally") | `curl -fsSL https://ollama.com/install.sh \| sh`, then same pull (Pi 5, 8 GB) |
+| 8 | Read aloud (Piper for English; MMS-TTS for Filipino/Cebuano) | installed by step 4 (includes PyTorch, a large download); download the Piper voice and the two MMS model folders into `backend/models_data/` | same |
+| 9 | Ask about a medicine (local AI) | `winget install Ollama.Ollama`, then `ollama pull qwen2.5:1.5b` (about 1 GB; no account needed: choose "use Ollama locally") | `curl -fsSL https://ollama.com/install.sh \| sh`, then same pull (Pi 5, 8 GB) |
 
 Model downloads: see [backend/models_data/README.md](backend/models_data/README.md).
 After uncommenting a block in `requirements.txt`, re-run `pip install -r requirements.txt`.
 
 ## Setup: Windows (development)
 
+Do this once, in PowerShell, from the repo folder. Each feature that is missing a program or
+model just shows a clear message on the kiosk, so you can do steps 3-5 later.
+
+**1. Programs** (skip what you already have; open a new terminal afterwards):
+
 ```powershell
-# Backend
+winget install Python.Python.3.11
+winget install OpenJS.NodeJS.LTS
+winget install Git.Git
+winget install UB-Mannheim.TesseractOCR      # label reading
+winget install Ollama.Ollama                 # Ask about a medicine
+```
+
+pyzbar (barcodes) also needs the **Visual C++ 2013 x64 runtime** (`vcredist_x64.exe` from
+Microsoft) if it isn't installed already.
+
+**2. Backend and frontend:**
+
+```powershell
 cd backend
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements.txt   # includes PyTorch for the Filipino/Cebuano voices (large)
 copy .env.example .env
-python -m app.seed        # sample medicines (creates backend/tambot.db)
+python -m app.seed                # sample medicines (creates backend/tambot.db)
 
-# Frontend (new terminal)
-cd frontend
+cd ..\frontend
 npm install
 copy .env.example .env
 ```
+
+**3. Speech models** (into `backend/models_data/`, with the backend venv active, from `backend/`):
+
+```powershell
+# Voice commands: Vosk (English, ~40 MB)
+curl.exe -L -o vosk.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+Expand-Archive vosk.zip models_data; del vosk.zip
+
+# Read aloud in English: Piper (~63 MB)
+$piper = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium"
+curl.exe -L -o models_data/en_US-lessac-medium.onnx "$piper/en_US-lessac-medium.onnx"
+curl.exe -L -o models_data/en_US-lessac-medium.onnx.json "$piper/en_US-lessac-medium.onnx.json"
+
+# Read aloud in Filipino and Cebuano: MMS-TTS (~145 MB each)
+python -c "from huggingface_hub import snapshot_download as d; [d(f'facebook/{m}', local_dir=f'models_data/{m}', allow_patterns=['*.json', '*.safetensors']) for m in ('mms-tts-tgl', 'mms-tts-ceb')]"
+```
+
+Details, other voices and licences: [backend/models_data/README.md](backend/models_data/README.md).
+
+**4. Local AI for Ask** (once; works offline afterwards):
+
+```powershell
+ollama pull qwen2.5:1.5b
+```
+
+Ollama runs in the background after install (its icon is in the system tray). If Windows asks,
+choose to use it locally; no account is needed. Without Ollama, Ask still answers the suggested
+questions and clear section questions ("what are the side effects?") from the record.
+
+**5. Check** everything works: see "Check the setup" below.
+
+### Already set up? After pulling new changes
+
+```powershell
+cd backend
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt   # if requirements.txt changed
+cd ..\frontend
+npm install                       # if package.json changed
+```
+
+Then compare `backend/.env.example` with your `backend/.env` and copy over any new lines, and
+download any model that `backend/models_data/README.md` lists but you don't have yet (step 3).
+Restart the backend afterwards.
+
+### Check the setup
+
+With the backend running (see "Run"):
+
+| What | How | Working if |
+|---|---|---|
+| Backend | open http://localhost:8000/api/health | `{"status":"ok",...}` |
+| Ollama running | `curl.exe http://127.0.0.1:11434/api/version` | a version number (if it fails: start Ollama from the Start menu) |
+| AI model downloaded | `ollama list` | `qwen2.5:1.5b` is listed |
+| AI model loaded now | `ollama ps` | it's listed after the first question (stays loaded 30 min) |
+| Ask uses the AI | on the kiosk, open a medicine > Ask, type "does it cause dizziness?" | the answer is labelled "AI answer from the record" |
+| Ask safety checks | `python -m tests.check_ask` in `backend/` (venv active; no AI needed) | `All ... checks passed.` |
+| Read aloud | open any medicine on the kiosk | it starts reading by itself |
+| Filipino/Cebuano screens | on the welcome screen pick Filipino or Cebuano | the home screen says "Ano ang kailangan mo?" / "Unsa ang imong kinahanglan?" |
+
+On the Ask screen, "The AI isn't running on this kiosk" means Ollama isn't running, and "The AI
+model isn't installed" means `ollama pull qwen2.5:1.5b` is still needed. A typed question that
+gets "Not in TamBot's record" is not an error: the AI answered, but the answer didn't match the
+record, so it was blocked.
 
 ## Deploy on the Raspberry Pi
 
@@ -113,8 +197,9 @@ screens itself, and Chromium opens them full screen on boot: no Vite, no second 
    ```
 
    It installs the system packages (zbar, Tesseract, PortAudio, Chromium), creates
-   `backend/.venv` and installs `requirements.txt`, downloads the Vosk model and Piper voice
-   into `backend/models_data/`, creates `backend/.env` and the database, installs the
+   `backend/.venv` and installs `requirements.txt`, downloads the Vosk model, the Piper voice
+   and the two MMS-TTS voices into `backend/models_data/`, installs Ollama and pulls the AI
+   model, creates `backend/.env` and the database, installs the
    `tambot` systemd service (backend on port 8000, starts on boot, restarts if it crashes), and
    makes the desktop log in automatically, never blank the screen and open
    [deploy/kiosk.sh](deploy/kiosk.sh) (Chromium in kiosk mode at `/personnel`). Running it
@@ -125,6 +210,7 @@ After the reboot the kiosk opens on its own. Useful commands on the Pi:
 | What | Command |
 |---|---|
 | Backend running? | `curl http://localhost:8000/api/health` |
+| AI (Ollama) running? | `systemctl status ollama`, then `ollama list` |
 | Backend log (live) | `journalctl -u tambot -f` |
 | Restart backend after changes | `sudo systemctl restart tambot` |
 | Leave the kiosk (maintenance) | `pkill -f deploy/kiosk.sh; pkill chromium` (from SSH or a terminal) |
@@ -153,7 +239,10 @@ speed, so check each one on the device before the thesis demo:
    Pi 4) under the ward's lighting.
 5. **Read aloud**: first-play delay for a long medicine (expect several seconds on a Pi 4; repeat
    plays are instant), and that sound comes out of the right speaker (set the default output in
-   the desktop's volume menu).
+   the desktop's volume menu). The Filipino/Cebuano voices (MMS-TTS) are slower: on the dev PC a
+   medicine takes 3-5 s to prepare, plus 6-10 s the first time; expect 2-3x that on the Pi. If it
+   is too slow, make the audio when Pharmacy saves a record instead. Also time a typed Ask
+   question on the Pi 5 (the AI model loads once, then stays in memory for 30 minutes).
 6. **Microphone from the service**: the backend runs as a systemd service but uses the desktop's
    sound server. Check that voice commands work **after a reboot without logging in by hand**,
    and pick the right default input in the volume menu. If it can't find the mic, check
@@ -193,11 +282,13 @@ uvicorn app.main:app --reload --port 8000
 You should see `Uvicorn running on http://127.0.0.1:8000`. Check it at
 http://localhost:8000/api/health (expect `{"status":"ok",...}`); API docs are at
 http://localhost:8000/docs. `--reload` restarts the server when you save a Python file.
-On Windows the reload sometimes stops at `Reloading...` and keeps serving the old code;
-if a change doesn't show up, press Ctrl+C and start it again.
+On Windows, reload stops the old server with Ctrl+C, so it only works when the backend runs in
+a normal terminal window. Started from a background tool, it hangs at `Reloading...` and keeps
+serving the old code; then stop it and start it again in a terminal.
 
 **Ask checks:** after changing `backend/app/services/ask.py`, run `python -m tests.check_ask` (in `backend/`,
-venv active). It checks that dose questions are refused and that wrong AI answers are blocked; no AI needed.
+venv active). It checks that dose questions are refused, greetings and unrelated messages get the
+right reply, Filipino/Cebuano questions are understood, and wrong AI answers are blocked; no AI needed.
 
 **Sample data:** `python -m app.seed` adds 11 sample medicines (10 verified, 1 draft) once.
 `python -m app.seed --reset` wipes the medicine tables and seeds again. The text is general
@@ -263,8 +354,8 @@ Useful dev URLs:
 | `POST /api/voice/listen` | live: records from the kiosk mic until the speaker stops (English, Vosk) and returns `{heard, intent: scan \| readAgain \| goBack \| help \| medicine \| unknown, medicine, soundsLike}`; 503 `voice_model_missing` / `microphone_unavailable`, 409 `busy` |
 | `POST /api/voice/listen/cancel` | live: stop listening early |
 | `POST /api/voice/dictate` | live: records a question from the kiosk mic and returns `{heard}` (Ask screen); same errors as `/listen` |
-| `POST /api/medicines/{id}/ask` | live: `{question}` or `{section}`, `lang`. Streams NDJSON events: an exact record section, a refusal (dose / patient / diagnosis), "not in record", or a local-AI answer (Ollama) shown only if it matches the record, with its source lines. See `backend/app/services/ask.py` |
-| `GET /api/voice/medicines/{id}?lang=` | live: the medicine's explanation as speech (`audio/wav`, Piper, cached); languages without a voice are read in English (`Content-Language` says which); 503 `voice_missing` |
+| `POST /api/medicines/{id}/ask` | live: `{question}` or `{section}`, `lang`. Streams NDJSON events: an exact record section, a refusal (dose / patient / diagnosis), a greeting reply, "didn't understand" (unclear or unrelated message), "not in record", a local-AI answer (Ollama) shown only if it matches the record, with its source lines, or, when the AI answer can't be shown, the record lines that mention the question's subject. Questions may be in English, Filipino or Cebuano; answers are in `lang` only when the record is translated into it, otherwise in English (`answerLang` says which). See `backend/app/services/ask.py` |
+| `GET /api/voice/medicines/{id}?lang=` | live: the medicine's explanation as speech (`audio/wav`, cached): Piper for English, MMS-TTS for Filipino/Cebuano, only if the record is translated; otherwise English (`Content-Language` says which); 503 `voice_missing` |
 | `POST /api/voice/speak` | live: any text as speech (`audio/wav`); used for Ask answers |
 
 Still mocked in `frontend/src/services/api.js` (each says which phase replaces it): power status, and the signed-in admin. Admin routes have no sign-in yet.
@@ -277,7 +368,8 @@ Still mocked in `frontend/src/services/api.js` (each says which phase replaces i
 ## Rules for contributors
 
 - Colours and sizes come from `frontend/src/styles/tokens.css` only.
-- UI text goes in `frontend/src/i18n/`; medical text in Filipino/Cebuano must be written by a
-  native speaker and checked by Pharmacy, not machine-translated.
+- UI text goes in `frontend/src/i18n/`: add every new string to `en.js`, `fil.js` and `ceb.js`
+  (a string missing from fil/ceb is shown in English). Medical text in Filipino/Cebuano must be
+  written by a native speaker and checked by Pharmacy, not machine-translated.
 - No secrets in code: use `backend/.env` (see `.env.example`).
 - Keep paths cross-platform (`pathlib`, no drive letters).

@@ -7,12 +7,15 @@ import StatusChip from '../../components/atoms/StatusChip.jsx'
 import AudioPlayer from '../../components/molecules/AudioPlayer.jsx'
 import OnScreenKeyboard from '../../components/organisms/OnScreenKeyboard.jsx'
 import { useKiosk } from '../../layouts/KioskContext.jsx'
+import { LANGUAGES } from '../../i18n/index.js'
 import { askAboutMedicine, cancelListening, dictate, getMedicine, speechUrl } from '../../services/api.js'
 import { formatDate } from '../../services/format.js'
 import './personnel.css'
 
 const SECTIONS = ['uses', 'howToTake', 'precautions', 'sideEffects', 'storage']
-const KIND_ICON = { record: 'check', ai: 'cpu', refused: 'warning', notInRecord: 'info', error: 'error' }
+const KIND_ICON = { record: 'check', ai: 'cpu', refused: 'warning', notInRecord: 'info', lines: 'check', greeting: 'pill', unclear: 'info', error: 'error' }
+// Fixed screen messages (not from the record): read aloud in the screen's own language.
+const FIXED = ['refused', 'notInRecord', 'greeting', 'unclear']
 
 /**
  * "Ask about this medicine": suggested questions, typed questions (on-screen keyboard) and spoken
@@ -71,18 +74,29 @@ export default function AskPage() {
   const spokenText = (m) => {
     if (m.kind === 'record') return m.lines.map((l) => l.replace(/\.?$/, '.')).join(' ')
     if (m.kind === 'ai') return m.text
+    if (m.kind === 'lines') return m.sources.map((s) => s.line.replace(/.?$/, '.')).join(' ')
     if (m.kind === 'refused') return t.ask.refused
     if (m.kind === 'notInRecord') return t.ask.notInRecord
+    if (m.kind === 'greeting') return t.ask.greeting(medicine.name)
+    if (m.kind === 'unclear') return t.ask.unclear(medicine.name)
     return null
+  }
+
+  /** Which language an answer is read in, or null if it can't be read aloud. */
+  const speechLang = (m) => {
+    // Fixed messages are the screen's own text, so they are read in the language that text is in.
+    if (FIXED.includes(m.kind)) return t.code
+    return m.speechLang ?? null // from the backend: English for untranslated record text
   }
 
   const play = async (m) => {
     const text = spokenText(m)
-    if (!text || !m.speakable) return
+    const lang = speechLang(m)
+    if (!text || !lang) return
     stopAudio()
     setSound({ msgId: m.id, status: 'loading', elapsed: 0, duration: 0 })
     try {
-      const el = new Audio(await speechUrl(text, language))
+      const el = new Audio(await speechUrl(text, lang))
       player.current = el
       const update = (changes) => setSound((s) => (s && s.msgId === m.id ? { ...s, ...changes } : s))
       el.addEventListener('loadedmetadata', () => update({ duration: el.duration }))
@@ -117,8 +131,8 @@ export default function AskPage() {
     setBusy(true)
     let final = null
     const onEvent = (e) => {
-      if (e.type === 'answer') final = { kind: e.kind, section: e.section, lines: e.lines, speakable: e.speakable }
-      else if (e.type === 'start') final = { kind: 'ai', text: '', speakable: e.speakable, streaming: true }
+      if (e.type === 'answer') final = { kind: e.kind, section: e.section, lines: e.lines, sources: e.sources, answerLang: e.answerLang, speechLang: e.speechLang }
+      else if (e.type === 'start') final = { kind: 'ai', text: '', answerLang: e.answerLang, speechLang: e.speechLang, streaming: true }
       else if (e.type === 'delta') final = { ...final, text: final.text + e.text }
       else if (e.type === 'done') final = { ...final, sources: e.sources, streaming: false }
       else if (e.type === 'error') final = { kind: 'error', error: e.error }
@@ -232,7 +246,9 @@ export default function AskPage() {
                   t={t}
                   medicine={medicine}
                   sectionTitle={sectionTitle}
+                  language={language}
                   sound={sound?.msgId === m.id ? sound : null}
+                  canSpeak={m.kind !== 'error' && !m.streaming && Boolean(speechLang(m))}
                   onPlay={() => (sound?.msgId === m.id && sound.status === 'paused' ? resumeAudio() : play(m))}
                   onPause={pauseAudio}
                   onStop={stopAudio}
@@ -289,7 +305,7 @@ export default function AskPage() {
 }
 
 /** One TamBot answer: label, text, where it came from, and Read aloud. */
-function Answer({ m, t, medicine, sectionTitle, sound, onPlay, onPause, onStop }) {
+function Answer({ m, t, medicine, sectionTitle, language, sound, canSpeak, onPlay, onPause, onStop }) {
   if (m.kind === 'pending') {
     return (
       <div className="ask__answer ask__answer--pending" aria-busy="true">
@@ -305,7 +321,8 @@ function Answer({ m, t, medicine, sectionTitle, sound, onPlay, onPause, onStop }
 
   const tone = m.kind === 'refused' ? 'warning' : m.kind === 'error' ? 'error' : 'info'
   const playing = sound && (sound.status === 'playing' || sound.status === 'loading')
-  const canSpeak = m.speakable && m.kind !== 'error' && !m.streaming
+  // The answer is in English when Pharmacy hasn't entered this record in the chosen language yet.
+  const untranslated = m.answerLang && m.answerLang !== language && LANGUAGES.find((l) => l.code === language)
   return (
     <div className={`ask__answer ask__answer--${tone}`}>
       <p className="ask__kind t-caps">
@@ -324,9 +341,24 @@ function Answer({ m, t, medicine, sectionTitle, sound, onPlay, onPause, onStop }
           </ul>
         ))}
       {m.kind === 'ai' && <p className="ask__text">{m.text}</p>}
+      {m.kind === 'lines' && (
+        <>
+          <p className="ask__source t-p-tiny t-caption">{t.ask.linesIntro}</p>
+          <ul className="ask__text">
+            {m.sources.map((s) => (
+              <li key={s.line}>
+                {s.line} <span className="t-p-tiny t-caption">({sectionTitle(s.section)})</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {m.kind === 'refused' && <p className="ask__text">{t.ask.refused}</p>}
       {m.kind === 'notInRecord' && <p className="ask__text">{t.ask.notInRecord}</p>}
+      {m.kind === 'greeting' && <p className="ask__text">{t.ask.greeting(medicine.name)}</p>}
+      {m.kind === 'unclear' && <p className="ask__text">{t.ask.unclear(medicine.name)}</p>}
       {m.kind === 'error' && <p className="ask__text">{m.message ?? t.ask.errors[m.error] ?? t.ask.errors.failed}</p>}
+      {untranslated && !m.streaming && <p className="ask__source t-p-tiny t-caption">{t.ask.notTranslated(untranslated.name)}</p>}
 
       {canSpeak &&
         (playing ? (
