@@ -86,14 +86,24 @@ export default function ComponentGallery() {
         <PowerIndicator percent={6} />
       </Section>
 
-      <Section title="Input · kiosk L / admin M">
-        <Input icon="search" placeholder="Type a medicine name" />
-        <Input icon="search" defaultValue="HYDRX" invalid />
-        <div className="surface-admin gallery__stack">
-          <Input size="m" icon="search" placeholder="Search records" />
-          <Input size="m" icon="search" placeholder="Search records" disabled />
-        </div>
+      <Section title="Input · kiosk L · default / hover / active (typing) / filled / error">
+        <Input icon="search" placeholder="Type a medicine name" aria-label="Default" />
+        <Input icon="search" placeholder="Type a medicine name" aria-label="Hover" state="hover" />
+        <Input icon="search" defaultValue="HYDR" aria-label="Active" state="focus" />
+        <Input icon="search" defaultValue="hydrOXYzine" aria-label="Filled" />
+        <Input icon="search" defaultValue="HYDRX" aria-label="Error" invalid />
       </Section>
+      <div className="surface-admin">
+        <Section title="Input · admin M · default / hover / active (typing) / error / disabled">
+          <div className="gallery__stack">
+            <Input size="m" icon="search" placeholder="Search records" aria-label="Default" />
+            <Input size="m" icon="search" placeholder="Search records" aria-label="Hover" state="hover" />
+            <Input size="m" icon="search" defaultValue="Losartan" aria-label="Active" state="focus" />
+            <Input size="m" icon="search" defaultValue="Losartn" aria-label="Error" invalid />
+            <Input size="m" icon="search" placeholder="Search records" aria-label="Disabled" disabled />
+          </div>
+        </Section>
+      </div>
 
       <Section title="Tabs · toggle · checkbox">
         <Tabs

@@ -14,12 +14,20 @@
 .chip--m { padding: var(--space-4) var(--space-12); font-size: var(--fs-p-xs); }
 .chip--s { padding: 2px var(--space-8); font-size: var(--fs-p-tiny); gap: var(--space-4); }
 
-/* Status: always colour + icon + word */
+/*
+ * Status chips, from design 2.1 Atoms (Status chip · L / M / S).
+ * Always colour + icon + word. Height and label size are fixed per size, kiosk and admin alike.
+ */
+.chip--status { font-weight: var(--weight-bold); gap: var(--space-6); }
+.chip--status.chip--l { min-height: var(--chip-l); padding: 0 var(--space-16) 0 var(--space-12); font-size: var(--fs-chip-l); }
+.chip--status.chip--m { min-height: var(--chip-m); padding: 0 var(--space-12); font-size: var(--fs-chip-m); }
+.chip--status.chip--s { min-height: var(--chip-s); padding: 0 var(--space-8); font-size: var(--fs-chip-s); }
+
 .chip--verified { background: var(--success-bg); color: var(--success-text); }
 .chip--lookalike { background: var(--warning-bg); color: var(--warning-text); }
 .chip--notfound { background: var(--error-bg); color: var(--error-text); }
 .chip--info { background: var(--info-bg); color: var(--info-text); }
-.chip--scanning { background: var(--color-surface-muted); color: var(--color-text-secondary); }
+.chip--scanning { background: var(--slate-100); color: var(--color-text-secondary); }
 
 /* Dose: Atkinson, because it carries the strength */
 .chip--dose {

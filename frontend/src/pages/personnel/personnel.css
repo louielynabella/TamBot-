@@ -231,9 +231,9 @@
 }
 
 .search__error {
-  margin-top: var(--space-8);
-  font-weight: var(--weight-semibold);
-  font-size: var(--fs-p-s);
+  margin-top: var(--space-4);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-p-xs);
   color: var(--error-text);
 }
 

@@ -145,6 +145,7 @@
 
   /* ---------- Spacing (4 px grid) ---------- */
   --space-4: 4px;
+  --space-6: 6px; /* status chip icon gap */
   --space-8: 8px;
   --space-12: 12px;
   --space-16: 16px;
@@ -158,9 +159,11 @@
   --space-80: 80px;
 
   /* ---------- Radius ---------- */
-  --radius-8: 8px; /* admin chips, inputs */
+  --radius-8: 8px; /* M/S buttons */
+  --radius-10: 10px; /* admin inputs */
   --radius-14: 14px; /* L buttons, keys */
   --radius-16: 16px; /* XL buttons */
+  --radius-18: 18px; /* kiosk inputs */
   --radius-20: 20px; /* cards, panels */
   --radius-28: 28px; /* modals */
   --radius-full: 999px; /* pills, status chips */
@@ -181,6 +184,19 @@
   --fs-btn-l: 20px;
   --fs-btn-m: 16px;
   --fs-btn-s: 15px; /* admin only */
+  /* Inputs and status chips (design 2.1 Atoms): fixed per size, kiosk and admin alike */
+  --input-l: 72px;
+  --input-m: 44px;
+  --input-border: 1.5px;
+  --input-border-error: 2px;
+  --input-border-focus: 3px;
+  --fs-input-m: 15px;
+  --chip-l: 40px;
+  --chip-m: 32px;
+  --chip-s: 26px;
+  --fs-chip-l: 18px;
+  --fs-chip-m: 15px;
+  --fs-chip-s: 13px;
   --icon-s: 20px;
   --icon-m: 24px;
   --icon-l: 32px;
