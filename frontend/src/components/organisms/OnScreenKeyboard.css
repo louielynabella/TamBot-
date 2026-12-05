@@ -4,7 +4,7 @@
   align-items: center;
   gap: var(--space-12);
   padding: var(--space-16) var(--kiosk-margin);
-  background: var(--slate-100);
+  background: var(--color-surface-sunken);
 }
 
 /* 10 columns wide; shorter rows are centred like a physical keyboard */

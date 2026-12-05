@@ -73,6 +73,7 @@
 }
 
 .admin-sidebar__logout { color: var(--slate-200); }
+.admin-sidebar__theme { margin-left: auto; }
 
 /* ---------- Header ---------- */
 .admin-header {

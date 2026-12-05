@@ -27,7 +27,7 @@
 .chip--lookalike { background: var(--warning-bg); color: var(--warning-text); }
 .chip--notfound { background: var(--error-bg); color: var(--error-text); }
 .chip--info { background: var(--info-bg); color: var(--info-text); }
-.chip--scanning { background: var(--slate-100); color: var(--color-text-secondary); }
+.chip--scanning { background: var(--color-surface-sunken); color: var(--color-text-secondary); }
 
 /* Dose: Atkinson, because it carries the strength */
 .chip--dose {

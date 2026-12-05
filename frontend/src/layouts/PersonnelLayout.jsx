@@ -86,6 +86,7 @@ export default function PersonnelLayout() {
             screenTitle={screenTitle}
             home={screen !== 'home' ? { label: t.common.home, onClick: () => navigate('/personnel/home') } : null}
             voice={{ label: t.common.voice, onClick: voice.start }}
+            theme={{ light: t.common.lightMode, dark: t.common.darkMode }}
             language={{
               code: LANGUAGES.find((l) => l.code === language).short,
               label: t.common.language,

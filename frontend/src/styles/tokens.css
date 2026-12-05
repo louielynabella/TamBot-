@@ -60,6 +60,10 @@
   --color-text-inverse: var(--slate-0);
   --color-divider: var(--slate-200);
   --color-border-control: var(--slate-300); /* 3:1 against Slate 50 */
+  --color-border-hover: var(--slate-400);
+  --color-surface-sunken: var(--slate-100); /* keyboard tray, pressed ghost, scanning chip */
+  --color-text-label: var(--slate-700);
+  --color-key-shadow: var(--slate-200);
   --color-focus: var(--teal-600);
   --color-link: var(--teal-600);
 
@@ -73,6 +77,8 @@
   --action-primary-inverted: var(--slate-50);
   --action-primary-visited: var(--teal-800);
   --action-primary-text: var(--slate-50);
+  --action-text: var(--teal-800); /* text buttons */
+  --action-icon-disc: var(--teal-800); /* icon disc on primary action cards */
 
   /* ---------- Action: secondary ---------- */
   --action-secondary: var(--teal-100);
@@ -265,4 +271,82 @@
     --fs-p-tiny: 12px;
     --fs-caps: 12px;
   }
+}
+
+/*
+ * ---------- Dark mode ----------
+ * <html data-theme="dark">, set by the theme toggle (src/theme/theme.js).
+ * Only the semantic tokens change; the palette and every component stay the same.
+ * Text pairs keep at least 4.5:1, control borders at least 3:1, as in light mode.
+ */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #0b1a18;
+  --color-surface: #132724;
+  --color-surface-tint: #173a36;
+  --color-surface-muted: #1b322f;
+  --color-surface-sunken: #0f211f;
+  --color-surface-inverse: #050e0d;
+  --color-text: #e8efed;
+  --color-text-secondary: #b3c3bf;
+  --color-text-caption: #93a5a1;
+  --color-text-disabled: #6e817e;
+  --color-text-inverse: var(--slate-0);
+  --color-text-label: #c9d5d2;
+  --color-divider: #263c39;
+  --color-border-control: #5f7571;
+  --color-border-hover: #8a9c98;
+  --color-key-shadow: #050e0d;
+  --color-focus: #4fc2b8;
+  --color-link: #5fcfc4;
+
+  /* Primary keeps the brand teal; hover/pressed step lighter so they read on the dark canvas */
+  --action-primary: var(--teal-600);
+  --action-primary-hover: #0c7a74;
+  --action-primary-active: var(--teal-700);
+  --action-primary-disabled: #1f4441;
+  --action-primary-hover-10: #16302d;
+  --action-primary-active-20: #1f3d3a;
+  --action-primary-text: var(--slate-50);
+  --action-text: #6fd0c6;
+  --action-icon-disc: var(--teal-800);
+
+  --action-secondary: #1d4a46;
+  --action-secondary-hover: #245854;
+  --action-secondary-active: #2b6661;
+  --action-secondary-disabled: #163532;
+  --action-secondary-hover-10: #142a27;
+  --action-secondary-active-20: #1c3633;
+  --action-secondary-text: #e8efed;
+
+  --action-neutral: #6e817e;
+  --action-neutral-hover: #80928e;
+  --action-neutral-active: #93a5a1;
+  --action-neutral-disabled: #3a4d4a;
+  --action-neutral-hover-10: #1b2e2b;
+  --action-neutral-active-20: #253a37;
+
+  --success-fill: #11b457;
+  --success-bg: #0f2e1f;
+  --success-text: #63d494;
+  --warning-fill: #9a6400;
+  --warning-bg: #33280f;
+  --warning-text: #eab95f;
+  --error-fill: #b42318;
+  --error-bg: #3a1714;
+  --error-text: #f58a80;
+  --info-fill: var(--teal-500);
+  --info-bg: #12302d;
+  --info-text: #6fd0c6;
+
+  --shadow-card: 0 2px 4px rgb(0 0 0 / 0.35);
+  --shadow-modal: 0 10px 32px rgb(0 0 0 / 0.55);
+  --scrim: rgb(0 0 0 / 0.65);
+}
+
+/* Admin steps its primary darker on light; on dark it keeps the kiosk teal */
+[data-theme='dark'] .surface-admin {
+  --action-primary: var(--teal-600);
+  --action-primary-hover: #0c7a74;
 }

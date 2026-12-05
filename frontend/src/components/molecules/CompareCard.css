@@ -9,7 +9,7 @@
 
 .compare-card--scanned {
   background: var(--color-surface-tint);
-  border-color: var(--teal-100);
+  border-color: var(--action-secondary);
 }
 
 .compare-card--confuse {
