@@ -140,6 +140,8 @@
   --fs-link-l: 22px;
   --fs-link-m: 20px;
   --fs-link-s: 18px;
+  --fs-clock: 96px; /* sleep screen clock */
+  --fs-clock-date: 22px;
 
   /* ---------- Spacing (4 px grid) ---------- */
   --space-4: 4px;
