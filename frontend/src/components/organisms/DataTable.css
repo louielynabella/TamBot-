@@ -15,9 +15,8 @@
   background: var(--color-bg);
   text-align: left;
   font-size: var(--fs-caps);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--color-text-secondary);
 }
 
