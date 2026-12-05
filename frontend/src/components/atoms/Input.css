@@ -1,22 +1,19 @@
+/*
+ * Text fields, from design 2.1 Atoms (Input field · kiosk L / admin M).
+ * States: default · hover (mouse only) · focus/active (typing) · error · disabled.
+ * The border stays 1.5 px; thicker focus/error strokes are drawn with an inset shadow so
+ * the text never shifts when the state changes. `.is-hover` / `.is-focus` pin a state for
+ * the component gallery only.
+ */
 .input {
   display: flex;
   align-items: center;
   gap: var(--space-12);
   width: 100%;
   background: var(--color-surface);
-  border: var(--border-control) solid var(--color-border-control);
+  border: var(--input-border) solid var(--color-border-control);
   color: var(--color-text);
-}
-
-.input:focus-within {
-  border-color: var(--color-focus);
-  box-shadow: 0 0 0 2px var(--color-focus);
-}
-
-.input--error,
-.input--error:focus-within {
-  border-color: var(--error-fill);
-  box-shadow: none;
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
 }
 
 .input__icon {
@@ -30,10 +27,12 @@
   border: 0;
   outline: 0;
   background: transparent;
+  caret-color: var(--color-focus);
 }
 
 .input__field::placeholder {
   color: var(--color-text-caption);
+  font-family: var(--font-body);
   font-weight: var(--weight-regular);
 }
 
@@ -41,32 +40,68 @@
   cursor: not-allowed;
 }
 
+/* ---------- Hover (mouse only) ---------- */
+.input.is-hover { border-color: var(--slate-400); }
+
+@media (hover: hover) {
+  .input:hover:not(:focus-within, .input--error, :has(.input__field:disabled)) {
+    border-color: var(--slate-400);
+  }
+}
+
+/* ---------- Focus / active: 3 px Teal 600 ---------- */
+.input:focus-within,
+.input.is-focus {
+  border-color: var(--color-focus);
+  box-shadow: inset 0 0 0 calc(var(--input-border-focus) - var(--input-border)) var(--color-focus);
+}
+
+/* ---------- Error: 2 px red (stays red while typing) ---------- */
+.input--error,
+.input--error:focus-within,
+.input--error.is-focus {
+  border-color: var(--error-fill);
+  box-shadow: inset 0 0 0 calc(var(--input-border-error) - var(--input-border)) var(--error-fill);
+}
+
+/* ---------- Disabled ---------- */
 .input:has(.input__field:disabled) {
   background: var(--color-surface-muted);
   border-color: var(--color-divider);
+  box-shadow: none;
 }
 
+.input:has(.input__field:disabled) .input__field {
+  color: var(--color-text-caption);
+}
+
+/* ---------- Sizes ---------- */
 .input--l {
-  min-height: var(--control-l);
-  padding: 0 var(--space-24);
-  border-radius: var(--radius-14);
+  min-height: var(--input-l);
+  padding: 0 var(--space-20);
+  border-radius: var(--radius-18);
 }
 
+/* Typed text is Atkinson Bold so medicine names stay legible; the placeholder stays Inter. */
 .input--l .input__field {
   font-family: var(--font-display);
   font-weight: var(--weight-bold);
   font-size: var(--fs-h4);
 }
 
+.input--l .input__field::placeholder {
+  font-size: var(--fs-p-l);
+}
+
 .input--m {
-  min-height: var(--control-s);
+  min-height: var(--input-m);
   padding: 0 var(--space-12);
-  border-radius: var(--radius-8);
+  border-radius: var(--radius-10);
   gap: var(--space-8);
 }
 
 .input--m .input__field {
-  font-size: var(--fs-p-s);
+  font-size: var(--fs-input-m);
 }
 
 /* Multi-line text (admin explanations). Grows by dragging; never narrower than its column. */

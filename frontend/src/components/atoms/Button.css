@@ -1,26 +1,61 @@
+/*
+ * Buttons, from design 2.1 Atoms (Button · styles / states / sizes).
+ * States: default · hover · pressed (:active) · disabled. Keyboard focus uses the global
+ * :focus-visible ring. Hover only applies on devices that can hover (mouse on admin), so a
+ * tap on the kiosk touchscreen never leaves a button stuck in its hover colour.
+ */
+
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-12);
   border: var(--border-control) solid transparent;
-  border-radius: var(--radius-14);
   font-family: var(--font-body);
   font-weight: var(--weight-semibold);
   line-height: var(--lh-body);
   white-space: nowrap;
-  transition: background-color var(--duration-fast), border-color var(--duration-fast);
+  transition:
+    background-color var(--duration-fast),
+    border-color var(--duration-fast),
+    color var(--duration-fast),
+    filter var(--duration-fast);
 }
 
 .btn:disabled {
   cursor: not-allowed;
 }
 
-/* ---------- Sizes ---------- */
-.btn--xl { min-height: var(--control-xl); padding: 0 var(--space-32); font-size: var(--fs-button-l); }
-.btn--l { min-height: var(--control-l); padding: 0 var(--space-32); font-size: var(--fs-button-l); }
-.btn--m { min-height: var(--control-m); padding: 0 var(--space-24); font-size: var(--fs-button-m); }
-.btn--s { min-height: var(--control-s); padding: 0 var(--space-16); font-size: var(--fs-button-s); gap: var(--space-8); }
+/* ---------- Sizes: XL 80 · L 64 (kiosk) · M 48 · S 40 (admin) ---------- */
+.btn--xl {
+  min-height: var(--control-xl);
+  padding: 0 var(--space-32);
+  border-radius: var(--radius-16);
+  font-size: var(--fs-btn-xl);
+}
+
+.btn--l {
+  min-height: var(--control-l);
+  padding: 0 var(--space-28);
+  border-radius: var(--radius-14);
+  font-size: var(--fs-btn-l);
+}
+
+.btn--m {
+  min-height: var(--control-m);
+  padding: 0 var(--space-20);
+  border-radius: var(--radius-8);
+  font-size: var(--fs-btn-m);
+  gap: var(--space-8);
+}
+
+.btn--s {
+  min-height: var(--control-s);
+  padding: 0 var(--space-16);
+  border-radius: var(--radius-8);
+  font-size: var(--fs-btn-s);
+  gap: var(--space-8);
+}
 
 .btn--icon-only { padding: 0; aspect-ratio: 1; }
 .btn--xl.btn--icon-only { width: var(--control-xl); }
@@ -30,31 +65,47 @@
 
 .btn--full { width: 100%; }
 
-/* ---------- Primary ---------- */
+/* ---------- Primary (Teal 600; admin re-scopes to Teal 700) ---------- */
 .btn--primary { background: var(--action-primary); color: var(--action-primary-text); }
-.btn--primary:hover:not(:disabled) { background: var(--action-primary-hover); }
-.btn--primary:active:not(:disabled) { background: var(--action-primary-active); }
+.btn--primary:active:not(:disabled),
+.btn--primary.is-pressed { background: var(--action-primary-active); }
 .btn--primary:disabled { background: var(--action-primary-disabled); }
 
-/* ---------- Secondary ---------- */
+/* ---------- Secondary (Teal 100) ---------- */
 .btn--secondary { background: var(--action-secondary); color: var(--action-secondary-text); }
-.btn--secondary:hover:not(:disabled) { background: var(--action-secondary-hover); }
-.btn--secondary:active:not(:disabled) { background: var(--action-secondary-active); }
-.btn--secondary:disabled { background: var(--action-secondary-disabled); color: var(--color-text-disabled); }
+.btn--secondary:active:not(:disabled),
+.btn--secondary.is-pressed { background: var(--action-secondary-active); }
+.btn--secondary:disabled { background: var(--action-secondary-disabled); color: var(--color-text-caption); }
 
-/* ---------- Ghost (outlined) ---------- */
-.btn--ghost { background: var(--color-surface); border-color: var(--color-text); color: var(--color-text); }
-.btn--ghost:hover:not(:disabled) { background: var(--action-neutral-hover-10); }
-.btn--ghost:active:not(:disabled) { background: var(--action-neutral-active-20); }
-.btn--ghost:disabled { border-color: var(--action-neutral-disabled); color: var(--color-text-disabled); }
+/* ---------- Ghost (outlined, no fill) ---------- */
+.btn--ghost { background: transparent; border-color: var(--color-border-control); color: var(--color-text); }
+.btn--ghost:active:not(:disabled),
+.btn--ghost.is-pressed { background: var(--slate-100); border-color: var(--slate-400); }
+.btn--ghost:disabled { border-color: var(--slate-200); color: var(--color-text-disabled); }
 
-/* ---------- Text (link-style action) ---------- */
-.btn--text { background: transparent; color: var(--color-link); }
-.btn--text:hover:not(:disabled) { background: var(--action-primary-hover-10); }
-.btn--text:active:not(:disabled) { background: var(--action-primary-active-20); }
+/* ---------- Text (no box) ---------- */
+.btn--text { background: transparent; color: var(--teal-800); }
+.btn--text:active:not(:disabled),
+.btn--text.is-pressed { background: var(--action-primary-active-20); }
 .btn--text:disabled { color: var(--color-text-disabled); }
 
 /* ---------- Danger ---------- */
 .btn--danger { background: var(--error-fill); color: var(--color-text-inverse); }
-.btn--danger:hover:not(:disabled) { filter: brightness(0.9); }
+.btn--danger:active:not(:disabled),
+.btn--danger.is-pressed { filter: brightness(0.8); }
 .btn--danger:disabled { opacity: 0.5; }
+
+/* ---------- Hover (mouse only; .is-hover forces it for the component gallery) ---------- */
+.btn--primary.is-hover { background: var(--action-primary-hover); }
+.btn--secondary.is-hover { background: var(--action-secondary-hover); }
+.btn--ghost.is-hover { background: var(--color-surface-muted); border-color: var(--slate-400); }
+.btn--text.is-hover { background: var(--action-primary-hover-10); }
+.btn--danger.is-hover { filter: brightness(0.9); }
+
+@media (hover: hover) {
+  .btn--primary:hover:not(:disabled, :active) { background: var(--action-primary-hover); }
+  .btn--secondary:hover:not(:disabled, :active) { background: var(--action-secondary-hover); }
+  .btn--ghost:hover:not(:disabled, :active) { background: var(--color-surface-muted); border-color: var(--slate-400); }
+  .btn--text:hover:not(:disabled, :active) { background: var(--action-primary-hover-10); }
+  .btn--danger:hover:not(:disabled, :active) { filter: brightness(0.9); }
+}

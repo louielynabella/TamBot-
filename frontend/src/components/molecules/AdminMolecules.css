@@ -49,8 +49,9 @@
 }
 
 .form-field__label {
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   font-size: var(--fs-p-xs);
+  color: var(--slate-700);
 }
 
 .form-field__hint {
@@ -59,8 +60,8 @@
 }
 
 .form-field__error {
-  font-size: var(--fs-p-tiny);
-  font-weight: var(--weight-semibold);
+  font-size: var(--fs-p-xs);
+  font-weight: var(--weight-bold);
   color: var(--error-text);
 }
 

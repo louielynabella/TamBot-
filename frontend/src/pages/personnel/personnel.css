@@ -8,37 +8,67 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-16);
-  padding: var(--space-32) var(--kiosk-margin);
+  padding: var(--space-80) var(--kiosk-margin) var(--space-64);
   background: var(--color-surface-inverse);
   color: var(--color-text-inverse);
   cursor: pointer;
 }
 
+/* Brand and battery sit quietly in Slate 300 on the dark screen (design K01). */
 .sleep__bar {
   position: absolute;
-  top: var(--space-24);
+  top: var(--space-28);
   left: var(--kiosk-margin);
   right: var(--kiosk-margin);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: var(--weight-semibold);
+  color: var(--slate-300);
+}
+
+.sleep__brand {
+  font-family: var(--font-display);
+  font-size: var(--fs-h4);
+  font-weight: var(--weight-bold);
+}
+
+/* Plain text battery on the sleep screen; low and critical keep their warning chip. */
+.sleep__bar .chip--power:not(.chip--power-low, .chip--power-critical) {
+  padding: 0;
+  background: none;
+  color: var(--slate-300);
+  font-size: var(--fs-p-s);
+  font-weight: var(--weight-bold);
 }
 
 .sleep__time {
   font-family: var(--font-display);
   font-weight: var(--weight-bold);
-  font-size: calc(var(--fs-display-l) * 1.6);
-  line-height: 1;
+  font-size: var(--fs-clock);
+  line-height: var(--lh-display);
+  color: var(--slate-50);
 }
 
 .sleep__date {
-  font-size: var(--fs-p-base);
-  color: var(--slate-200);
+  margin-top: var(--space-8);
+  font-size: var(--fs-clock-date);
+  color: var(--slate-300);
+}
+
+.sleep__mascot {
+  margin-top: var(--space-32);
+}
+
+/* Keeps the standard button shape; only widened (400 × 72 in design K01) */
+.sleep__start.btn {
+  margin-top: var(--space-64);
+  min-width: 400px;
+  min-height: 72px;
+  font-size: var(--fs-btn-xl);
 }
 
 .sleep__others {
+  margin-top: var(--space-24);
   font-size: var(--fs-p-xs);
   color: var(--slate-300);
 }
@@ -201,9 +231,9 @@
 }
 
 .search__error {
-  margin-top: var(--space-8);
-  font-weight: var(--weight-semibold);
-  font-size: var(--fs-p-s);
+  margin-top: var(--space-4);
+  font-weight: var(--weight-bold);
+  font-size: var(--fs-p-xs);
   color: var(--error-text);
 }
 

@@ -41,12 +41,39 @@
 .t-p-xs { font-size: var(--fs-p-xs); }
 .t-p-tiny { font-size: var(--fs-p-tiny); }
 
+/* Small caps: Bold by default (add .t-regular for the Regular variant), no extra tracking. */
 .t-caps {
   font-size: var(--fs-caps);
-  font-weight: var(--weight-semibold);
+  font-weight: var(--weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
+
+/* Action: buttons and links. Inter SemiBold, line height 145%. */
+.t-button-l,
+.t-button-m,
+.t-button-s,
+.t-link-l,
+.t-link-m,
+.t-link-s {
+  font-family: var(--font-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--lh-body);
+}
+
+.t-button-l { font-size: var(--fs-button-l); }
+.t-button-m { font-size: var(--fs-button-m); }
+.t-button-s { font-size: var(--fs-button-s); }
+
+.t-link-l,
+.t-link-m,
+.t-link-s {
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
+.t-link-l { font-size: var(--fs-link-l); }
+.t-link-m { font-size: var(--fs-link-m); }
+.t-link-s { font-size: var(--fs-link-s); }
 
 .t-regular { font-weight: var(--weight-regular); }
 .t-light { font-weight: var(--weight-light); }

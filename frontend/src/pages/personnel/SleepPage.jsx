@@ -26,14 +26,16 @@ export default function SleepPage() {
     // The whole screen is the wake target; the button is there for keyboard and screen-reader users.
     <div className="sleep" onClick={wake}>
       <div className="sleep__bar">
-        <span>{t.brand}</span>
+        <span className="sleep__brand">{t.brand}</span>
         <PowerIndicator pluggedIn={power.pluggedIn} percent={power.percent} pluggedInLabel={t.common.pluggedIn} label={t.common.battery(power.percent)} />
       </div>
       <p className="sleep__time">{timeFormat.format(now)}</p>
       <p className="sleep__date">{dateFormat.format(now)}</p>
-      <Mascot pose="sleeping" size={200} />
+      <div className="sleep__mascot">
+        <Mascot pose="sleeping" size={260} />
+      </div>
       {/* No onClick: its click bubbles to the screen-wide handler above */}
-      <Button variant="primary" size="l">
+      <Button variant="primary" size="xl" className="sleep__start">
         {t.sleep.start}
       </Button>
       <p className="sleep__others">{t.sleep.startOthers}</p>
