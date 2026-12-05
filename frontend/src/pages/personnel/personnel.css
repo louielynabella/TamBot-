@@ -10,12 +10,12 @@
   justify-content: center;
   overflow: hidden; /* never scrolls: everything below fits in ~650 of the 800 px */
   padding: var(--space-64) var(--kiosk-margin) var(--space-40);
-  background: var(--color-surface-inverse);
-  color: var(--color-text-inverse);
+  background: var(--color-sleep-bg);
+  color: var(--color-sleep-text);
   cursor: pointer;
 }
 
-/* Brand and battery sit quietly in Slate 300 on the dark screen (design K01). */
+/* Brand, theme toggle and battery sit quietly in the muted sleep colour (design K01). */
 .sleep__bar {
   position: absolute;
   top: var(--space-28);
@@ -24,7 +24,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: var(--slate-300);
+  color: var(--color-sleep-muted);
+}
+
+.sleep__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
 }
 
 .sleep__brand {
@@ -37,7 +43,7 @@
 .sleep__bar .chip--power:not(.chip--power-low, .chip--power-critical) {
   padding: 0;
   background: none;
-  color: var(--slate-300);
+  color: var(--color-sleep-muted);
   font-size: var(--fs-p-s);
   font-weight: var(--weight-bold);
 }
@@ -47,13 +53,13 @@
   font-weight: var(--weight-bold);
   font-size: var(--fs-clock);
   line-height: var(--lh-display);
-  color: var(--slate-50);
+  color: var(--color-sleep-text);
 }
 
 .sleep__date {
   margin-top: var(--space-8);
   font-size: var(--fs-clock-date);
-  color: var(--slate-300);
+  color: var(--color-sleep-muted);
 }
 
 .sleep__mascot {
@@ -71,11 +77,12 @@
 .sleep__others {
   margin-top: var(--space-16);
   font-size: var(--fs-p-xs);
-  color: var(--slate-300);
+  color: var(--color-sleep-muted);
 }
 
 /* ---------- Welcome ---------- */
 .welcome {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -84,6 +91,13 @@
   gap: var(--space-16);
   padding: var(--space-40) var(--kiosk-margin);
   text-align: center;
+}
+
+/* Theme toggle: top-right, where the kiosk top bar keeps it on other screens */
+.welcome__theme {
+  position: absolute;
+  top: var(--space-20);
+  right: var(--kiosk-margin);
 }
 
 .welcome__choices {

@@ -66,6 +66,10 @@
   --color-key-shadow: var(--slate-200);
   --color-focus: var(--teal-600);
   --color-link: var(--teal-600);
+  /* Sleep screen (K01): light in light mode, near-black in dark mode */
+  --color-sleep-bg: var(--slate-50);
+  --color-sleep-text: var(--slate-900);
+  --color-sleep-muted: var(--slate-600);
 
   /* ---------- Action: primary ---------- */
   --action-primary: var(--teal-600);
@@ -300,6 +304,9 @@
   --color-key-shadow: #050e0d;
   --color-focus: #4fc2b8;
   --color-link: #5fcfc4;
+  --color-sleep-bg: #050e0d;
+  --color-sleep-text: var(--slate-50);
+  --color-sleep-muted: var(--slate-300);
 
   /* Primary keeps the brand teal; hover/pressed step lighter so they read on the dark canvas */
   --action-primary: var(--teal-600);
