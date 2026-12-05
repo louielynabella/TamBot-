@@ -41,11 +41,11 @@
 }
 
 /* ---------- Hover (mouse only) ---------- */
-.input.is-hover { border-color: var(--slate-400); }
+.input.is-hover { border-color: var(--color-border-hover); }
 
 @media (hover: hover) {
   .input:hover:not(:focus-within, .input--error, :has(.input__field:disabled)) {
-    border-color: var(--slate-400);
+    border-color: var(--color-border-hover);
   }
 }
 

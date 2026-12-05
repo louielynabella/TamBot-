@@ -9,7 +9,7 @@
   border: 0;
   border-radius: var(--radius-14);
   background: var(--color-surface);
-  box-shadow: 0 2px 0 var(--slate-200);
+  box-shadow: 0 2px 0 var(--color-key-shadow);
   font-family: var(--font-body);
   font-weight: var(--weight-bold);
   font-size: var(--fs-button-m);

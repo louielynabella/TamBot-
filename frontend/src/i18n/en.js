@@ -15,6 +15,8 @@ const en = {
     keyboard: 'Keyboard',
     voice: 'Voice',
     close: 'Close',
+    lightMode: 'Light mode',
+    darkMode: 'Dark mode',
   },
   status: {
     verified: 'Verified',

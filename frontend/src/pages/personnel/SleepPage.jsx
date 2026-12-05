@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import Button from '../../components/atoms/Button.jsx'
 import Mascot from '../../components/atoms/Mascot.jsx'
 import PowerIndicator from '../../components/atoms/PowerIndicator.jsx'
+import ThemeToggle from '../../components/atoms/ThemeToggle.jsx'
 import { useKiosk } from '../../layouts/KioskContext.jsx'
 import './personnel.css'
 
@@ -27,12 +28,18 @@ export default function SleepPage() {
     <div className="sleep" onClick={wake}>
       <div className="sleep__bar">
         <span className="sleep__brand">{t.brand}</span>
-        <PowerIndicator pluggedIn={power.pluggedIn} percent={power.percent} pluggedInLabel={t.common.pluggedIn} label={t.common.battery(power.percent)} />
+        <div className="sleep__tools">
+          {/* Stops the tap here so switching the theme doesn't wake the kiosk */}
+          <span onClick={(e) => e.stopPropagation()}>
+            <ThemeToggle labels={{ light: t.common.lightMode, dark: t.common.darkMode }} />
+          </span>
+          <PowerIndicator pluggedIn={power.pluggedIn} percent={power.percent} pluggedInLabel={t.common.pluggedIn} label={t.common.battery(power.percent)} />
+        </div>
       </div>
       <p className="sleep__time">{timeFormat.format(now)}</p>
       <p className="sleep__date">{dateFormat.format(now)}</p>
       <div className="sleep__mascot">
-        <Mascot pose="sleeping" size={260} />
+        <Mascot pose="sleeping" size={220} />
       </div>
       {/* No onClick: its click bubbles to the screen-wide handler above */}
       <Button variant="primary" size="xl" className="sleep__start">

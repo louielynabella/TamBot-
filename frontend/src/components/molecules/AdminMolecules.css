@@ -51,7 +51,7 @@
 .form-field__label {
   font-weight: var(--weight-bold);
   font-size: var(--fs-p-xs);
-  color: var(--slate-700);
+  color: var(--color-text-label);
 }
 
 .form-field__hint {

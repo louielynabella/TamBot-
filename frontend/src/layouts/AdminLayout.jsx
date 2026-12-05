@@ -33,6 +33,7 @@ export default function AdminLayout() {
         navLabel={t.admin.nav.label}
         user={user}
         logoutLabel={t.admin.logout}
+        themeLabels={{ light: t.common.lightMode, dark: t.common.darkMode }}
         onLogout={() => navigate('/login')}
       />
       <div className="admin__content">
