@@ -72,7 +72,7 @@
   --action-primary-active-20: #cdd9d8;
   --action-primary-inverted: var(--slate-50);
   --action-primary-visited: var(--teal-800);
-  --action-primary-text: var(--slate-0);
+  --action-primary-text: var(--slate-50);
 
   /* ---------- Action: secondary ---------- */
   --action-secondary: var(--teal-100);
@@ -146,7 +146,9 @@
   --space-8: 8px;
   --space-12: 12px;
   --space-16: 16px;
+  --space-20: 20px;
   --space-24: 24px;
+  --space-28: 28px;
   --space-32: 32px;
   --space-40: 40px;
   --space-48: 48px;
@@ -155,7 +157,8 @@
 
   /* ---------- Radius ---------- */
   --radius-8: 8px; /* admin chips, inputs */
-  --radius-14: 14px; /* buttons, keys */
+  --radius-14: 14px; /* L buttons, keys */
+  --radius-16: 16px; /* XL buttons */
   --radius-20: 20px; /* cards, panels */
   --radius-28: 28px; /* modals */
   --radius-full: 999px; /* pills, status chips */
@@ -171,6 +174,11 @@
   --control-m: 48px;
   --control-s: 40px; /* admin minimum */
   --border-control: 2px;
+  /* Button label size is fixed per button size (design 2.1 Atoms), on kiosk and admin alike */
+  --fs-btn-xl: 24px;
+  --fs-btn-l: 20px;
+  --fs-btn-m: 16px;
+  --fs-btn-s: 15px; /* admin only */
   --icon-s: 20px;
   --icon-m: 24px;
   --icon-l: 32px;

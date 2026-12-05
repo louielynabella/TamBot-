@@ -45,19 +45,26 @@ export default function ComponentGallery() {
         {VARIANTS.map((v) => (
           <Button key={v} variant={v} icon={v === 'danger' ? 'trash' : undefined}>{v}</Button>
         ))}
-        <Button disabled>disabled</Button>
-        <Button variant="secondary" disabled>disabled</Button>
       </Section>
+      {VARIANTS.map((v) => (
+        <Section key={v} title={`Button · ${v} · default / hover / pressed / disabled`}>
+          <Button variant={v}>Continue</Button>
+          <Button variant={v} state="hover">Continue</Button>
+          <Button variant={v} state="pressed">Continue</Button>
+          <Button variant={v} disabled>Continue</Button>
+        </Section>
+      ))}
       <Section title="Button · sizes">
         {SIZES.map((s) => (
           <Button key={s} size={s} icon="volume">Read aloud · {s}</Button>
         ))}
         <Button variant="secondary" size="l" icon="mic" iconOnly label="Mic" />
-        <Button variant="secondary" size="s" icon="mic" iconOnly label="Mic" />
+        <Button variant="secondary" size="m" icon="mic" iconOnly label="Mic" />
       </Section>
       <div className="surface-admin">
         <Section title="Button · admin primary (Teal 700)">
-          <Button size="s">Save changes</Button>
+          <Button size="m">Save changes</Button>
+          <Button size="m" disabled>Save changes</Button>
         </Section>
       </div>
 
