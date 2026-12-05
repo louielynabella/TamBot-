@@ -32,7 +32,7 @@ export default function SleepPage() {
       <p className="sleep__time">{timeFormat.format(now)}</p>
       <p className="sleep__date">{dateFormat.format(now)}</p>
       <div className="sleep__mascot">
-        <Mascot pose="sleeping" size={260} />
+        <Mascot pose="sleeping" size={220} />
       </div>
       {/* No onClick: its click bubbles to the screen-wide handler above */}
       <Button variant="primary" size="xl" className="sleep__start">

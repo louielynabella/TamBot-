@@ -8,7 +8,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-80) var(--kiosk-margin) var(--space-64);
+  overflow: hidden; /* never scrolls: everything below fits in ~650 of the 800 px */
+  padding: var(--space-64) var(--kiosk-margin) var(--space-40);
   background: var(--color-surface-inverse);
   color: var(--color-text-inverse);
   cursor: pointer;
@@ -56,19 +57,19 @@
 }
 
 .sleep__mascot {
-  margin-top: var(--space-32);
+  margin-top: var(--space-24);
 }
 
 /* Keeps the standard button shape; only widened (400 × 72 in design K01) */
 .sleep__start.btn {
-  margin-top: var(--space-64);
+  margin-top: var(--space-40);
   min-width: 400px;
   min-height: 72px;
   font-size: var(--fs-btn-xl);
 }
 
 .sleep__others {
-  margin-top: var(--space-24);
+  margin-top: var(--space-16);
   font-size: var(--fs-p-xs);
   color: var(--slate-300);
 }
@@ -490,4 +491,21 @@ ul.ask__text {
 
 .ask__composer .btn--icon-only {
   border-radius: var(--radius-full);
+}
+
+/*
+ * Short windows only (a laptop browser, not the 800 px kiosk): tighten spacing so
+ * Sleep, Home and Scan still fit without scrolling. The kiosk layout is unchanged.
+ */
+@media (max-height: 760px) {
+  .kiosk-page { gap: var(--space-16); padding-block: var(--space-24); }
+
+  .sleep { padding-block: var(--space-40) var(--space-24); }
+  .sleep__start.btn { margin-top: var(--space-24); }
+
+  .home__intro .mascot { --mascot-size: 72px !important; }
+  .home__grid { gap: var(--space-16); }
+  .home__grid .action-card--l { gap: var(--space-16); padding: var(--space-24); }
+  .home__grid .action-card__icon { width: 56px; height: 56px; }
+  .home__grid .action-card__chevron { top: var(--space-24); right: var(--space-24); }
 }
