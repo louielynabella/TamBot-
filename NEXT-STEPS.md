@@ -2,11 +2,12 @@
 
 For everyone on the team. Read this first, then [README.md](README.md) for setup and commands.
 
-## Where we are (30 November 2026)
+## Where we are (6 December 2026)
 
 TamBot is an offline medicine-information kiosk for nurses, running on a Raspberry Pi with a
-touchscreen. Every main feature now works **on a PC**. **None of it has been tested on a Pi
-yet.**
+touchscreen. Every main feature works **on a PC**, and TamBot is now **installed and running on
+our Raspberry Pi 5 (8 GB)**. On the Pi, search, medicine pages, admin and Ask (including the AI)
+are tested. Camera, microphone, speaker and touchscreen are not, because we don't have them yet.
 
 | Feature | Status | What it does |
 |---|---|---|
@@ -17,7 +18,7 @@ yet.**
 | Read label (OCR) | ✅ works* | "Read label instead" on the scan screen suggests up to 3 medicines |
 | Read aloud | ✅ works | Speaks the medicine explanation (English voice) |
 | Voice commands | ✅ works | English: "scan", "read again", "go back", "help", or a medicine name |
-| Pi deployment | ✅ written, ❌ untested | `deploy/setup-pi.sh` sets up the Pi and starts the kiosk on boot |
+| Pi deployment | ✅ works | `deploy/setup-pi.sh` ran on our Pi 5. Ask's AI answers on the Pi, no overheating. See "Our Raspberry Pi" below |
 | Battery status | ❌ fake | Waiting for the UPS HAT choice |
 | Filipino / Cebuano | ⚠️ partly | Medicine text can be entered in all 3 languages; the screens' own words are English only; no voice exists for them |
 
@@ -42,15 +43,56 @@ what changed.
 
 Then open http://localhost:5173/personnel (kiosk) and http://localhost:5173/admin/medicines (admin).
 
+## Our Raspberry Pi
+
+| | |
+|---|---|
+| Board | Raspberry Pi 5 Model B, 8 GB RAM (enough for the AI: about 2.7 GB used with everything running) |
+| OS | Raspberry Pi OS **Bookworm** 64-bit ("Legacy" in Raspberry Pi Imager: the newer Trixie has Python 3.13, we need 3.11) |
+| Name / user | hostname `tambot`, user `tambot_eusella` (ask the group for the password; never put it in git) |
+| Address | `192.168.1.12` on the home Wi-Fi. On another network, find it in the router's device list |
+| Attached | Nothing yet: no screen, webcam, microphone or speaker |
+
+**Use the kiosk without a screen** (your laptop becomes the screen):
+
+1. Power on the Pi and wait about 1 minute.
+2. On your laptop: `ssh -L 8000:localhost:8000 tambot_eusella@192.168.1.12` and keep that window open.
+3. Open http://localhost:8000/personnel (kiosk) or http://localhost:8000/admin (admin) in your
+   laptop's browser. Stop any `uvicorn` on your laptop first: the tunnel needs port 8000.
+
+Read aloud plays on the **Pi's** speaker, and scan / voice use the **Pi's** camera and
+microphone, so those wait for the hardware. Plug each part into the Pi, then `sudo reboot`.
+
+**Update the Pi after a `git pull`:** the Pi has no Node.js 20, so the screens are built on a PC.
+
+1. On your PC: `git pull`, then in `frontend/`: `npm run build`, then
+   `scp -r dist tambot_eusella@192.168.1.12:/home/tambot_eusella/tambot/frontend/`
+2. On the Pi: `cd ~/tambot && git pull && ./deploy/setup-pi.sh` (it skips what is already done).
+
+**Turn it off safely:** `sudo poweroff`, and wait for the green light to stop before unplugging
+(pulling the power can corrupt the SD card).
+
+**Things that went wrong during setup, so you don't repeat them:**
+
+- `pip` on the Pi downloads the huge NVIDIA (CUDA) build of PyTorch, several GB that a Pi can't
+  use. Create the venv and install the CPU build **before** running `setup-pi.sh`:
+  `python3 -m venv backend/.venv` then
+  `backend/.venv/bin/pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu`.
+- `setup-pi.sh` stops at step 7/9 if `frontend/dist` wasn't copied over (see the update steps).
+  Run `scp` from your **PC's** terminal (`PS C:\...`), not inside the SSH window.
+- Raspberry Pi Imager hides a laptop's built-in SD reader until you untick "Exclude system
+  drives". Pick the card by its size, never the laptop's own SSD.
+
 ## What to do next
 
 Pick a task, tell the group you've taken it, and keep each change small. In order of priority:
 
 ### 1. Before any demo with real users (must do)
 
-- [ ] **Test on the real Pi.** Follow "Deploy on the Raspberry Pi" in the README, then work
-      through its list **"Must be tested on the real Pi"** (11 checks). Write down the
-      results (times, what failed). They're also thesis data.
+- [x] **Install on the real Pi.** Done on the Pi 5 (see "Our Raspberry Pi" above).
+- [ ] **Test the hardware on the Pi** once we have the webcam, microphone, speaker and
+      touchscreen: work through the README's list **"Must be tested on the real Pi"**. Write
+      down the results (times, what failed). They're also thesis data.
 - [ ] **Enter real medicine data with Pharmacy.** The 11 sample medicines are **not**
       pharmacy-verified. Delete them (`python -m app.seed --reset` only re-adds samples, so
       use the admin panel instead) and enter the ward's real medicines, barcodes and look-alike
@@ -62,8 +104,10 @@ Pick a task, tell the group you've taken it, and keep each change small. In orde
 
 ### 2. Decisions we still have to make (team + adviser)
 
-- [ ] **Which Pi** (4 or 5, RAM) and **which camera**. A USB webcam works now; the Pi Camera
-      Module would need extra code in `backend/app/services/camera.py`.
+- [x] **Which Pi**: Raspberry Pi 5, 8 GB.
+- [ ] **Which camera**. A USB webcam works now; the Pi Camera Module would need extra code in
+      `backend/app/services/camera.py`.
+- [ ] **Buy the rest of the hardware**: touchscreen (HDMI), USB microphone, speaker.
 - [ ] **UPS HAT model**, so the battery indicator can show real values (`backend/app/services/power.py`).
 - [ ] **Filipino and Cebuano**:
   - Screen words: `frontend/src/i18n/fil.js` and `ceb.js` exist as drafts. Native speakers
