@@ -18,6 +18,7 @@ import {
   updateMedicine,
 } from '../../services/api.js'
 import { formatDate, timeAgo } from '../../services/format.js'
+import FdaLookup from './FdaLookup.jsx'
 import LookAlikeEditor from './LookAlikeEditor.jsx'
 import { linkErrorMessage } from './linkErrors.js'
 import './admin.css'
@@ -81,6 +82,7 @@ export default function MedicineFormPage() {
   const [saving, setSaving] = useState(false)
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkError, setLinkError] = useState(null)
+  const [fdaPicked, setFdaPicked] = useState(null) // registration number the form was filled from
 
   useEffect(() => {
     let current = true
@@ -140,6 +142,20 @@ export default function MedicineFormPage() {
     }
   }
 
+  // Fill the details from an FDA-registered product. The display name is only filled when empty,
+  // because the admin may already have typed it with tall-man capitals (e.g. predniSONE).
+  const onFdaPick = (p) => {
+    setForm((prev) => ({
+      ...prev,
+      displayName: prev.displayName || p.generic,
+      genericName: p.generic,
+      brandName: p.brand,
+      strength: p.strength,
+      dosageForm: p.form,
+    }))
+    setFdaPicked(p.registrationNumber)
+  }
+
   const onLink = async (code, reset) => {
     try {
       const { codes } = await linkCode(id, code)
@@ -183,6 +199,14 @@ export default function MedicineFormPage() {
         }}
       >
         {notice && <InlineAlert tone={NOTICE_TONE[notice]} size="s" title={f[notice]} />}
+
+        {isNew && (
+          <section className="med-form__section">
+            <h2 className="med-form__heading">{f.fda.heading}</h2>
+            <FdaLookup strings={f.fda} onPick={onFdaPick} />
+            {fdaPicked && <InlineAlert tone="info" size="s" title={f.fda.filled(fdaPicked)} />}
+          </section>
+        )}
 
         <section className="med-form__section">
           <h2 className="med-form__heading">{f.sections.details}</h2>

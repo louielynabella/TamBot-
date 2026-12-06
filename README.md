@@ -97,6 +97,7 @@ py -3.11 -m venv .venv
 pip install -r requirements.txt   # includes PyTorch for the Filipino/Cebuano voices (large)
 copy .env.example .env
 python -m app.seed                # sample medicines (creates backend/tambot.db)
+python -m app.fda_import          # Philippine FDA product list for the admin form (~23 MB download, once)
 
 cd ..\frontend
 npm install
@@ -145,7 +146,8 @@ npm install                       # if package.json changed
 
 Then compare `backend/.env.example` with your `backend/.env` and copy over any new lines, and
 download any model that `backend/models_data/README.md` lists but you don't have yet (step 3).
-Restart the backend afterwards.
+If you don't have the FDA list yet (the admin's "Find in the FDA list" says it isn't loaded),
+run `python -m app.fda_import` in `backend/`. Restart the backend afterwards.
 
 ### Check the setup
 
@@ -294,6 +296,16 @@ right reply, Filipino/Cebuano questions are understood, and wrong AI answers are
 `python -m app.seed --reset` wipes the medicine tables and seeds again. The text is general
 sample information for testing, **not** pharmacy-verified content.
 
+**FDA reference list:** `python -m app.fda_import` downloads the Philippine FDA list of
+registered drug products (about 50,000, medical devices left out) and loads it into
+`tambot.db`. The admin's **Add medicine** form can then search it and fill in the generic
+name, brand, strength and form. It never reaches the kiosk by itself: Pharmacy still writes the
+explanation, links the barcode and marks the record Verified. The file is pinned to one version
+and checked, so everyone gets the same rows; running it again replaces the list. It's temporary
+until the partner hospital gives us its own medicine list (`--file their-list.csv` loads a file
+with the same column names). Source: the open
+[searchmedsfda](https://github.com/niccoreyes/searchmedsfda) project, from public FDA data.
+
 If PowerShell refuses to run `Activate.ps1`, run once:
 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
@@ -346,6 +358,7 @@ Useful dev URLs:
 | `GET /api/admin/medicines` | live: all records, drafts included |
 | `POST /api/admin/medicines`, `GET/PUT/DELETE /api/admin/medicines/{id}` | live: create, read, update, delete (validated) |
 | `POST /api/admin/medicines/{id}/codes`, `DELETE .../codes/{code}` | live: link/unlink a barcode (GTIN-13 check digit, no duplicates) |
+| `GET /api/admin/fda-products?q=` | live: up to 10 FDA-registered products matching every word of `q` (generic, brand, strength or registration number); `loaded: false` until `python -m app.fda_import` has run |
 | `GET /api/users`, `GET /api/users/me` | list is live (DB); `me` is fake until auth |
 | `GET /api/scans/current` | live: reads EAN-13 codes in the newest camera frame (OpenCV + pyzbar) and matches each to a verified medicine (`medicine: null` = not registered); 503 `camera_unavailable` / `barcode_reader_unavailable` |
 | `GET /api/scans/preview` | live: camera preview as an MJPEG stream (`<img src>`) |
@@ -363,7 +376,14 @@ Still mocked in `frontend/src/services/api.js` (each says which phase replaces i
 ### Database tables
 
 `medicines` (one product), `medicine_texts` (its explanation per language), `medicine_codes`
-(barcodes, unique across all medicines), `look_alike_pairs`, `users`. No patient data is stored.
+(barcodes, unique across all medicines), `look_alike_pairs`, `users`, `fda_products` (the FDA
+reference list, replaced whole by each import). No patient data is stored.
+
+**Why a local SQLite file and not an online database (Supabase, Neon):** the kiosk must keep
+working in the ward when the Wi-Fi or internet is down, and the hospital's medicine data
+shouldn't leave the hospital. Everyone still gets the same data: `python -m app.seed` and
+`python -m app.fda_import` load identical rows on every PC and on the Pi. `DATABASE_URL` in
+`backend/.env` can point SQLAlchemy at another SQLite file.
 
 ## Rules for contributors
 

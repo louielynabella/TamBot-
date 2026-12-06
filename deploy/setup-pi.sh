@@ -104,6 +104,8 @@ step "6/9 Database (backend/tambot.db)"
 if [[ $SAMPLE_DATA -eq 1 ]]; then
   (cd "$BACKEND" && .venv/bin/python -m app.seed)
 fi
+# Philippine FDA product list for the admin's "Add medicine" form (~23 MB, downloaded once).
+(cd "$BACKEND" && .venv/bin/python -m app.fda_import --if-empty)
 
 # ---------------------------------------------------------------------------
 step "7/9 Kiosk screen files (frontend/dist)"
