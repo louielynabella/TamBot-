@@ -93,8 +93,19 @@ Pick a task, tell the group you've taken it, and keep each change small. In orde
 - [ ] **Test the hardware on the Pi** once we have the webcam, microphone, speaker and
       touchscreen: work through the README's list **"Must be tested on the real Pi"**. Write
       down the results (times, what failed). They're also thesis data.
-- [ ] **Enter real medicine data with Pharmacy.** The 11 sample medicines are **not**
-      pharmacy-verified. Delete them (`python -m app.seed --reset` only re-adds samples, so
+- [x] **Shared medicine data for the team (local, not Supabase).** Instead of an online
+      database, everyone runs the same two commands in `backend/`: `python -m app.seed`
+      (sample medicines) and `python -m app.fda_import` (the Philippine FDA list of about 50,000
+      registered products). Same rows on every PC and the Pi, no password to share, and the kiosk
+      stays offline. Why not Supabase: the kiosk must work without internet, and the hospital's
+      data shouldn't leave the hospital. See "Database tables" in the README.
+- [ ] **Swap the FDA list for the hospital's list** once the partner hospital shares it. Ask
+      for a CSV with the same columns (Registration Number, Generic Name, Brand Name, Dosage
+      Strength, Dosage Form...) and load it with `python -m app.fda_import --file their-list.csv`.
+      If their columns differ, only `read_products()` in `backend/app/fda_import.py` changes.
+- [ ] **Enter real medicine data with Pharmacy.** The admin's **Add medicine** form now has
+      "Find in the FDA list", which fills in generic name, brand, strength and form. The 11
+      sample medicines are **not** pharmacy-verified. Delete them (`python -m app.seed --reset` only re-adds samples, so
       use the admin panel instead) and enter the ward's real medicines, barcodes and look-alike
       pairs. Only "Verified" medicines show on the kiosk.
 - [ ] **Admin sign-in.** Anyone who can open the admin panel can change medicine

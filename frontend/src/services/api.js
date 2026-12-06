@@ -190,5 +190,12 @@ export function fieldErrors(err) {
   return {}
 }
 
+/**
+ * Products in the Philippine FDA reference list matching `query` (generic, brand, strength or
+ * registration number): { loaded, results: [{ registrationNumber, generic, brand, strength, form,
+ * classification, expired, ... }] }. loaded = false until `python -m app.fda_import` has run.
+ */
+export const searchFdaProducts = (query) => request(`/api/admin/fda-products?q=${encodeURIComponent(query)}`)
+
 /** MOCK until sign-in exists. Returns the signed-in admin. */
 export const getCurrentAdmin = () => mock(adminUser, 0)

@@ -123,3 +123,28 @@ class LookAlikePair(Base):
     medicine_a_id: Mapped[int] = mapped_column(ForeignKey("medicines.id", ondelete="CASCADE"))
     medicine_b_id: Mapped[int] = mapped_column(ForeignKey("medicines.id", ondelete="CASCADE"))
     kind: Mapped[LookAlikeKind] = mapped_column(Enum(LookAlikeKind), default=LookAlikeKind.look)
+
+
+# ---------- Philippine FDA reference list ----------
+
+
+class FdaProduct(Base):
+    """One product registered with the Philippine FDA, loaded by `python -m app.fda_import`.
+
+    A reference list only: it helps the admin fill in the "Add medicine" form. It has no
+    explanation and no barcode, so it is never shown on the kiosk by itself. Replaced whole on
+    every import (later: by the partner hospital's own formulary).
+    """
+
+    __tablename__ = "fda_products"
+
+    registration_number: Mapped[str] = mapped_column(String(64), primary_key=True)  # e.g. DR-XY33208
+    generic_name: Mapped[str] = mapped_column(Text)
+    brand_name: Mapped[str] = mapped_column(Text, default="")
+    strength: Mapped[str] = mapped_column(Text, default="")
+    dosage_form: Mapped[str] = mapped_column(Text, default="")
+    classification: Mapped[str] = mapped_column(Text, default="")  # Rx, OTC, household remedy...
+    category: Mapped[str] = mapped_column(Text, default="")  # pharmacologic category
+    manufacturer: Mapped[str] = mapped_column(Text, default="")
+    # The registration's end date: an expired one may no longer be sold in the Philippines.
+    expires_on: Mapped[date | None] = mapped_column(Date, nullable=True)
