@@ -16,6 +16,8 @@ const ceb = {
     keyboard: 'Keyboard',
     voice: 'Tingog',
     close: 'Sirad-i',
+    lightMode: 'Hayag nga mode',
+    darkMode: 'Ngitngit nga mode',
   },
   status: {
     verified: 'Beripikado',

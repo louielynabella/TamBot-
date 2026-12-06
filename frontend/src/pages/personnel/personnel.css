@@ -8,13 +8,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-80) var(--kiosk-margin) var(--space-64);
-  background: var(--color-surface-inverse);
-  color: var(--color-text-inverse);
+  overflow: hidden; /* never scrolls: everything below fits in ~650 of the 800 px */
+  padding: var(--space-64) var(--kiosk-margin) var(--space-40);
+  background: var(--color-sleep-bg);
+  color: var(--color-sleep-text);
   cursor: pointer;
 }
 
-/* Brand and battery sit quietly in Slate 300 on the dark screen (design K01). */
+/* Brand, theme toggle and battery sit quietly in the muted sleep colour (design K01). */
 .sleep__bar {
   position: absolute;
   top: var(--space-28);
@@ -23,7 +24,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: var(--slate-300);
+  color: var(--color-sleep-muted);
+}
+
+.sleep__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
 }
 
 .sleep__brand {
@@ -36,7 +43,7 @@
 .sleep__bar .chip--power:not(.chip--power-low, .chip--power-critical) {
   padding: 0;
   background: none;
-  color: var(--slate-300);
+  color: var(--color-sleep-muted);
   font-size: var(--fs-p-s);
   font-weight: var(--weight-bold);
 }
@@ -46,35 +53,36 @@
   font-weight: var(--weight-bold);
   font-size: var(--fs-clock);
   line-height: var(--lh-display);
-  color: var(--slate-50);
+  color: var(--color-sleep-text);
 }
 
 .sleep__date {
   margin-top: var(--space-8);
   font-size: var(--fs-clock-date);
-  color: var(--slate-300);
+  color: var(--color-sleep-muted);
 }
 
 .sleep__mascot {
-  margin-top: var(--space-32);
+  margin-top: var(--space-24);
 }
 
 /* Keeps the standard button shape; only widened (400 × 72 in design K01) */
 .sleep__start.btn {
-  margin-top: var(--space-64);
+  margin-top: var(--space-40);
   min-width: 400px;
   min-height: 72px;
   font-size: var(--fs-btn-xl);
 }
 
 .sleep__others {
-  margin-top: var(--space-24);
+  margin-top: var(--space-16);
   font-size: var(--fs-p-xs);
-  color: var(--slate-300);
+  color: var(--color-sleep-muted);
 }
 
 /* ---------- Welcome ---------- */
 .welcome {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -83,6 +91,13 @@
   gap: var(--space-16);
   padding: var(--space-40) var(--kiosk-margin);
   text-align: center;
+}
+
+/* Theme toggle: top-right, where the kiosk top bar keeps it on other screens */
+.welcome__theme {
+  position: absolute;
+  top: var(--space-20);
+  right: var(--kiosk-margin);
 }
 
 .welcome__choices {
@@ -490,4 +505,21 @@ ul.ask__text {
 
 .ask__composer .btn--icon-only {
   border-radius: var(--radius-full);
+}
+
+/*
+ * Short windows only (a laptop browser, not the 800 px kiosk): tighten spacing so
+ * Sleep, Home and Scan still fit without scrolling. The kiosk layout is unchanged.
+ */
+@media (max-height: 760px) {
+  .kiosk-page { gap: var(--space-16); padding-block: var(--space-24); }
+
+  .sleep { padding-block: var(--space-40) var(--space-24); }
+  .sleep__start.btn { margin-top: var(--space-24); }
+
+  .home__intro .mascot { --mascot-size: 72px !important; }
+  .home__grid { gap: var(--space-16); }
+  .home__grid .action-card--l { gap: var(--space-16); padding: var(--space-24); }
+  .home__grid .action-card__icon { width: 56px; height: 56px; }
+  .home__grid .action-card__chevron { top: var(--space-24); right: var(--space-24); }
 }

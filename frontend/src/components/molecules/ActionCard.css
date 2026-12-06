@@ -29,7 +29,7 @@
   border-radius: 50%;
 }
 
-.action-card--primary .action-card__icon { background: var(--teal-800); color: var(--color-text-inverse); }
+.action-card--primary .action-card__icon { background: var(--action-icon-disc); color: var(--color-text-inverse); }
 .action-card--secondary .action-card__icon { background: var(--color-surface); color: var(--color-text); }
 
 .action-card__chevron {

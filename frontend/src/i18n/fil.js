@@ -16,6 +16,8 @@ const fil = {
     keyboard: 'Keyboard',
     voice: 'Boses',
     close: 'Isara',
+    lightMode: 'Maliwanag na mode',
+    darkMode: 'Madilim na mode',
   },
   status: {
     verified: 'Beripikado',
