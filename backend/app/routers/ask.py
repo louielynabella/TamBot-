@@ -95,7 +95,7 @@ def _ai(d: dict, question: str, lang: str, speech_lang: str | None):
     # The whole answer is checked against the record before any of it is shown, so a wrong
     # answer never reaches the screen (answers are one to three sentences, so the wait is short).
     try:
-        answer = "".join(ask.stream_answer(d, question, lang)).strip()
+        answer = ask.ai_answer(d, question, lang)
     except ask.AiUnavailable as err:
         # No AI: record lines that mention the question's subject still help, if there are any.
         yield _line(_fallback(d, question, lang, speech_lang) or {"type": "error", "error": err.code})
@@ -106,6 +106,7 @@ def _ai(d: dict, question: str, lang: str, speech_lang: str | None):
         not answer.startswith(ask.MARKERS)
         and ask.answers_question(question, answer)
         and ask.grounded(d, answer)
+        and ask.names_kept(d, answer)  # every medicine name spelled exactly as in the record
     )
     sources = ask.sources(d, answer) if usable else []
     if not sources:

@@ -197,5 +197,8 @@ export function fieldErrors(err) {
  */
 export const searchFdaProducts = (query) => request(`/api/admin/fda-products?q=${encodeURIComponent(query)}`)
 
+/** Never-translate medicine names and the EN/FIL/CEB medical word list: { names, terms: [{ en, fil, ceb }] }. */
+export const getGlossary = () => request('/api/admin/glossary')
+
 /** MOCK until sign-in exists. Returns the signed-in admin. */
 export const getCurrentAdmin = () => mock(adminUser, 0)

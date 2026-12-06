@@ -288,6 +288,32 @@ On Windows, reload stops the old server with Ctrl+C, so it only works when the b
 a normal terminal window. Started from a background tool, it hangs at `Reloading...` and keeps
 serving the old code; then stop it and start it again in a terminal.
 
+**Medicine names and the word list (`backend/app/glossary.py`):** TamBot never translates
+medicine text live. Each language's text is written in the admin panel by a person, checked by
+a native speaker and Pharmacy, and stored in the database. The glossary keeps that text
+consistent:
+
+- **Names are never translated.** `NEVER_TRANSLATE` lists common generic and brand names
+  (Paracetamol, Biogesic, Amoxicillin...); each record's own names and look-alikes are added
+  automatically. The admin form refuses a Filipino/Cebuano text that drops or respells a name
+  its English text has (`name_changed`), and an Ask AI answer that respells a name
+  ("Parasetamol") is never shown.
+- **Medical word list.** `MEDICAL_TERMS` gives the agreed Filipino and Cebuano word for terms
+  like *tablet*, *after meals* and *side effects* (drafts until a native speaker checks them).
+  The admin form's FIL/CEB tabs show "Word list: after meals → pagkatapos kumain" under a field
+  that doesn't use it yet. The kiosk shows the dosage form from it ("500 mg · Tableta"), and the
+  Ask AI is told it.
+- **Review sheet for native speakers:** `python -m app.translation_review --limit 5` writes
+  `translation-review.csv` (opens in Excel): English, Filipino and Cebuano side by side for each
+  section, what the checks found, and columns for the reviewer's verdict. Fixes go in through
+  the admin panel.
+- After changing `glossary.py`, run `python -m tests.check_glossary` (in `backend/`).
+
+Why names aren't hidden behind placeholders before the AI: we tried swapping them for `[M1]`,
+`[M2]` and putting them back afterwards, and the small model mixed the placeholders up (it
+answered "contains Biogesic" for a line about Paracetamol). Checking the names in its answer
+instead is safer.
+
 **Ask checks:** after changing `backend/app/services/ask.py`, run `python -m tests.check_ask` (in `backend/`,
 venv active). It checks that dose questions are refused, greetings and unrelated messages get the
 right reply, Filipino/Cebuano questions are understood, and wrong AI answers are blocked; no AI needed.
@@ -390,6 +416,8 @@ shouldn't leave the hospital. Everyone still gets the same data: `python -m app.
 - Colours and sizes come from `frontend/src/styles/tokens.css` only.
 - UI text goes in `frontend/src/i18n/`: add every new string to `en.js`, `fil.js` and `ceb.js`
   (a string missing from fil/ceb is shown in English). Medical text in Filipino/Cebuano must be
-  written by a native speaker and checked by Pharmacy, not machine-translated.
+  written by a native speaker and checked by Pharmacy, not machine-translated. Medicine names
+  (generic and brand) are never translated; common medical terms use the word list in
+  `backend/app/glossary.py`.
 - No secrets in code: use `backend/.env` (see `.env.example`).
 - Keep paths cross-platform (`pathlib`, no drive letters).

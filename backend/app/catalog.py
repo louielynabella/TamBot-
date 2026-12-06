@@ -9,6 +9,7 @@ from datetime import timezone
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from . import glossary
 from .models import LookAlikePair, Medicine, MedicineCode, MedicineStatus
 
 LANGUAGES = ("en", "fil", "ceb")
@@ -102,10 +103,13 @@ def detail(db: Session, m: Medicine, language: str) -> dict:
     look_alikes = db.scalars(select(Medicine).where(Medicine.id.in_(kinds))).all() if others else []
     return {
         **summary(m, pairs),
+        # Dosage form from the medical word list ("Tablet" -> "Tableta" in Filipino). Names and
+        # strengths are never translated.
+        "form": glossary.term(m.dosage_form, language),
         "info": info(m, language),
         # Only what the warning needs; the other medicine may still be a draft.
         "lookAlikes": [
-            {"id": o.id, "name": o.display_name, "strength": o.strength, "form": o.dosage_form, "kind": kinds[o.id]}
+            {"id": o.id, "name": o.display_name, "strength": o.strength, "form": glossary.term(o.dosage_form, language), "kind": kinds[o.id]}
             for o in look_alikes
         ],
     }
