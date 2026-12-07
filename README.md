@@ -13,7 +13,7 @@ It runs on a Raspberry Pi with a touchscreen, camera, mic and speaker, and is bu
 
 > Status: all features work offline: medicine database + admin panel, barcode scanning,
 > label reading (OCR), read aloud (Piper for English, MMS-TTS for Filipino/Cebuano), English voice
-> commands (Vosk), Ask about a medicine (local AI), and kiosk screens in English, Filipino and
+> commands (Whisper), Ask about a medicine (local AI), and kiosk screens in English, Filipino and
 > Cebuano (Filipino/Cebuano text is a draft for native speakers to check). Still to come: admin
 > sign-in, UPS battery status, Filipino/Cebuano medicine text (entered by Pharmacy).
 > See "Deploy on the Raspberry Pi".
@@ -32,7 +32,7 @@ TamBot/
 │   │   ├── models.py        SQLAlchemy tables
 │   │   ├── routers/         one file per feature: health, users, medicines, ask, scans, ocr, voice
 │   │   └── services/        hardware code: camera, scanner, ocr, tts, stt (real); power (stub)
-│   ├── models_data/         downloaded Vosk, Piper and MMS-TTS models (gitignored; see its README)
+│   ├── models_data/         downloaded Whisper, Vosk, Piper and MMS-TTS models (gitignored; see its README)
 │   ├── tests/               check_ask.py: safety checks for Ask (python -m tests.check_ask)
 │   ├── requirements.txt
 │   └── .env.example         copy to .env
@@ -63,7 +63,7 @@ On the Pi, `deploy/setup-pi.sh` does all of this.
 | 4 | FastAPI stack | `pip install -r backend/requirements.txt` (in the venv) | same |
 | 5 | Scanning | installed by step 4. pyzbar also needs the **Visual C++ 2013 x64 runtime** (`vcredist_x64.exe` from Microsoft) | `sudo apt install libzbar0` |
 | 6 | Label reading (OCR) | packages installed by step 4; install the **Tesseract** program (UB Mannheim installer, default folder) | `sudo apt install tesseract-ocr` |
-| 7 | Voice commands (Vosk) | installed by step 4; download the Vosk model into `backend/models_data/` | `sudo apt install libportaudio2`, then same |
+| 7 | Voice commands (Whisper; Vosk as fallback) | installed by step 4; download both models into `backend/models_data/` | `sudo apt install libportaudio2`, then same |
 | 8 | Read aloud (Piper for English; MMS-TTS for Filipino/Cebuano) | installed by step 4 (includes PyTorch, a large download); download the Piper voice and the two MMS model folders into `backend/models_data/` | same |
 | 9 | Ask about a medicine (local AI) | `winget install Ollama.Ollama`, then `ollama pull qwen2.5:1.5b` (about 1 GB; no account needed: choose "use Ollama locally") | `curl -fsSL https://ollama.com/install.sh \| sh`, then same pull (Pi 5, 8 GB) |
 
@@ -106,7 +106,10 @@ copy .env.example .env
 **3. Speech models** (into `backend/models_data/`, with the backend venv active, from `backend/`):
 
 ```powershell
-# Voice commands: Vosk (English, ~40 MB)
+# Voice commands: Whisper (English, ~145 MB)
+python -c "from huggingface_hub import snapshot_download as d; d('Systran/faster-whisper-base.en', local_dir='models_data/whisper-base.en', allow_patterns=['*.json', '*.txt', 'model.bin'])"
+
+# Voice commands, fallback: Vosk (~40 MB)
 curl.exe -L -o vosk.zip https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
 Expand-Archive vosk.zip models_data; del vosk.zip
 
@@ -252,7 +255,7 @@ speed, so check each one on the device before the thesis demo:
 8. **Kiosk start**: Chromium opens full screen on boot with no pop-ups, the screen never
    blanks, a crash reopens it, swipes don't zoom or navigate back, and touch targets feel right
    at the screen's real size. Hide the mouse pointer if one shows (desktop settings).
-9. **Memory and heat**: everything loaded at once (camera + Vosk + Piper + Ollama + Chromium) stays under
+9. **Memory and heat**: everything loaded at once (camera + Whisper + Piper + Ollama + Chromium) stays under
    the Pi's RAM (`free -h`) and doesn't throttle (`vcgencmd measure_temp`). A Pi 4 needs a heatsink/fan.
 10. **Power loss**: pull the plug while idle and while an admin saves; on restart the kiosk
     comes back and the database is intact (`backend/tambot.db`). UPS battery status is still fake.
@@ -351,7 +354,7 @@ Useful dev URLs:
 | `GET /api/scans/preview` | live: camera preview as an MJPEG stream (`<img src>`) |
 | `POST /api/ocr` | live: upload a label photo (multipart field `image`); returns the OCR text and up to 3 suggested medicines with a 0-1 `confidence`; 422 `invalid_image`/`too_large`, 503 `ocr_engine_unavailable` |
 | `POST /api/ocr/camera` | live: same, reading the label held in front of the kiosk camera (used by the scan screen) |
-| `POST /api/voice/listen` | live: records from the kiosk mic until the speaker stops (English, Vosk) and returns `{heard, intent: scan \| readAgain \| goBack \| help \| medicine \| unknown, medicine, soundsLike}`; 503 `voice_model_missing` / `microphone_unavailable`, 409 `busy` |
+| `POST /api/voice/listen` | live: records from the kiosk mic until the speaker stops (English, Whisper) and returns `{heard, intent: scan \| readAgain \| goBack \| help \| medicine \| unknown, medicine, soundsLike}`; 503 `voice_model_missing` / `microphone_unavailable`, 409 `busy` |
 | `POST /api/voice/listen/cancel` | live: stop listening early |
 | `POST /api/voice/dictate` | live: records a question from the kiosk mic and returns `{heard}` (Ask screen); same errors as `/listen` |
 | `POST /api/medicines/{id}/ask` | live: `{question}` or `{section}`, `lang`. Streams NDJSON events: an exact record section, a refusal (dose / patient / diagnosis), a greeting reply, "didn't understand" (unclear or unrelated message), "not in record", a local-AI answer (Ollama) shown only if it matches the record, with its source lines, or, when the AI answer can't be shown, the record lines that mention the question's subject. Questions may be in English, Filipino or Cebuano; answers are in `lang` only when the record is translated into it, otherwise in English (`answerLang` says which). See `backend/app/services/ask.py` |

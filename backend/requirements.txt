@@ -33,7 +33,9 @@ torch==2.15.0
 transformers==5.26.0
 
 # --- Voice commands / speech-to-text (Phase 6) ---
-# Offline recogniser; needs a Vosk model in backend/models_data/ (see models_data/README.md).
+# Whisper: the main recogniser. Needs models_data/whisper-base.en (see models_data/README.md).
+faster-whisper==1.2.1
+# Vosk: lighter fallback, used when the Whisper model is missing; needs a Vosk model in backend/models_data/ (see models_data/README.md).
 vosk==0.3.45
 # Microphone input. Windows: PortAudio is bundled. Pi: `sudo apt install libportaudio2`.
 sounddevice==0.5.6
