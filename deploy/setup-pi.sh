@@ -67,6 +67,12 @@ fi
 for f in "$PIPER_VOICE.onnx" "$PIPER_VOICE.onnx.json"; do
   if [[ -s "$MODELS/$f" ]]; then echo "$f already there."; else curl -fL --retry 3 -o "$MODELS/$f" "$PIPER_URL/$f"; fi
 done
+# Speech recognition (Whisper); Vosk above is the fallback
+if [[ -s "$MODELS/whisper-base.en/model.bin" ]]; then
+  echo "Whisper model already there."
+else
+  "$BACKEND/.venv/bin/python" -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-base.en', local_dir='$MODELS/whisper-base.en', allow_patterns=['*.json', '*.txt', 'model.bin'])"
+fi
 # Filipino and Cebuano voices (Meta MMS-TTS, non-commercial licence; see models_data/README.md)
 for m in mms-tts-tgl mms-tts-ceb; do
   if [[ -s "$MODELS/$m/config.json" ]]; then

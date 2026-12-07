@@ -36,6 +36,7 @@ what changed.
    - **Tesseract OCR** (UB Mannheim installer, default folder) for label reading
 3. Download the speech models into `backend/models_data/`. They're too big for git; see
    [backend/models_data/README.md](backend/models_data/README.md):
+   - Whisper `whisper-base.en` (command in `backend/models_data/README.md`)
    - Vosk `vosk-model-small-en-us-0.15` (unzip the folder there)
    - Piper `en_US-lessac-medium.onnx` + `en_US-lessac-medium.onnx.json`
 4. No camera or microphone? In `backend/.env` set `SCANNER_FAKE=1` (fake barcodes and label)

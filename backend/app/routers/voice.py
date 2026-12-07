@@ -20,6 +20,12 @@ class SpeakRequest(BaseModel):
     language: Language = "en"
 
 
+def _names(db: Session) -> list[str]:
+    """Generic and brand names of the verified medicines: what the recogniser should expect to hear."""
+    medicines = catalog.search(db)
+    return list(dict.fromkeys(n for m in medicines for n in (m.generic_name, m.brand_name) if n))
+
+
 def understand(db: Session, heard: dict) -> dict:
     """What the kiosk should do with `heard` (stt.listen() result). For a medicine, also any sound-alike."""
     result = voice_commands.interpret(heard, catalog.search(db))
@@ -43,18 +49,18 @@ async def listen(db: Session = Depends(get_db)):
     503 {"error": "voice_model_missing" | "microphone_unavailable"}, 409 {"error": "busy"}.
     """
     try:
-        heard = await run_in_threadpool(stt.listen, voice_commands.PHRASES)  # up to ~8 s while recording
+        heard = await run_in_threadpool(stt.listen, voice_commands.PHRASES, _names(db))  # up to ~12 s while recording
     except stt.VoiceUnavailable as err:
         raise HTTPException(status_code=409 if err.code == "busy" else 503, detail={"error": err.code}) from err
     return understand(db, heard)
 
 
 @router.post("/dictate")
-async def dictate():
+async def dictate(db: Session = Depends(get_db)):
     """Listen on the kiosk microphone (English) and return what was said, without treating it as a
     command. Used by the Ask screen's mic. Returns {heard}; same errors as /listen."""
     try:
-        heard = await run_in_threadpool(stt.listen, [])
+        heard = await run_in_threadpool(stt.listen, [], _names(db))
     except stt.VoiceUnavailable as err:
         raise HTTPException(status_code=409 if err.code == "busy" else 503, detail={"error": err.code}) from err
     return {"heard": heard["text"]}

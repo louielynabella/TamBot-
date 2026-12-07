@@ -1,9 +1,24 @@
 # Model files (gitignored)
 
 Offline speech models live here. They are large, so they are never committed.
-The backend finds them by the names in `backend/.env` (`VOSK_MODEL`, `PIPER_VOICE`).
+The backend finds them by the names in `backend/.env` (`WHISPER_MODEL`, `VOSK_MODEL`, `PIPER_VOICE`).
 
-## Voice commands: Vosk (English only)
+## Voice commands and spoken questions: Whisper (English only)
+
+The main recogniser (`base.en`, ~145 MB). It is told the ward's medicine names, so it can write
+names like "losartan" that Vosk's small model doesn't know. From `backend/`, venv active:
+
+```
+python -c "from huggingface_hub import snapshot_download as d; d('Systran/faster-whisper-base.en', local_dir='models_data/whisper-base.en', allow_patterns=['*.json', '*.txt', 'model.bin'])"
+```
+
+If it is too slow on the Pi, download `Systran/faster-whisper-tiny.en` into
+`models_data/whisper-tiny.en` the same way and set `WHISPER_MODEL=whisper-tiny.en` in `.env`.
+
+## Voice commands, fallback: Vosk (English only)
+
+Used only when the Whisper folder above is missing.
+
 
 1. Download `vosk-model-small-en-us-0.15.zip` (~40 MB, runs on a Pi) from
    https://alphacephei.com/vosk/models
