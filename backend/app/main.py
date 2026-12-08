@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse  # noqa: E402
 
 from . import models  # noqa: E402,F401  (registers tables on Base)
 from .database import Base, engine  # noqa: E402
-from .routers import admin_fda, admin_glossary, admin_medicines, ask, health, medicines, ocr, scans, users, voice  # noqa: E402
+from .routers import admin_draft, admin_fda, admin_glossary, admin_medicines, ask, health, medicines, ocr, scans, users, voice  # noqa: E402
 
 # Fine for a starter schema; switch to Alembic migrations once tables stabilise.
 Base.metadata.create_all(bind=engine)
@@ -31,7 +31,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (health, users, medicines, ask, admin_medicines, admin_fda, admin_glossary, scans, ocr, voice):
+for r in (health, users, medicines, ask, admin_medicines, admin_draft, admin_fda, admin_glossary, scans, ocr, voice):
     app.include_router(r.router)
 
 
