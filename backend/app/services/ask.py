@@ -23,6 +23,8 @@ import urllib.request
 
 from rapidfuzz import fuzz
 
+from .. import glossary
+
 SECTIONS = ("uses", "howToTake", "precautions", "sideEffects", "storage")
 
 # ---------- 1. Safety check ----------
@@ -182,7 +184,8 @@ Answer the nurse's question using ONLY the medicine record below. Rules:
 - Never reply with only "Yes" or "No": after it, repeat the words of the record line that
   answers the question.
 - The question may be in English, Filipino or Cebuano. Always answer in {{language}}, the language
-  of the record."""
+  of the record.
+- Never translate or respell medicine names: copy them exactly as the record writes them."""
 
 LANGUAGE_NAMES = {"en": "English", "fil": "Filipino", "ceb": "Cebuano"}
 SECTION_TITLES = {
@@ -225,8 +228,24 @@ def _glossary(question: str) -> str:
     return f" ({'; '.join(meanings)})" if meanings else ""
 
 
-def stream_answer(d: dict, question: str, language: str):
-    """Yield the AI's answer in pieces as Ollama writes it. Yields NOT_IN_RECORD alone if the
+def ai_answer(d: dict, question: str, language: str) -> str:
+    """The AI's whole answer, told the word list's term for each medical word it may need.
+    Raises AiUnavailable. Medicine names are checked afterwards (names_kept), not hidden: tested
+    with placeholders ([M1], [M2]) instead of names, the small model mixed them up and wrote
+    "do not take with medicines that contain Biogesic" for a Paracetamol line."""
+    record = record_text(d)
+    terms = glossary.term_hint([record, question], language)
+    return "".join(stream_answer(record, question, language, terms)).strip()
+
+
+def names_kept(d: dict, answer: str) -> bool:
+    """No medicine name in the answer is misspelled or translated ("Parasetamol", "Biyogesik")."""
+    return not glossary.changed_names(answer, glossary.names_for(d))
+
+
+def stream_answer(record: str, question: str, language: str, terms: str = ""):
+    """Yield the AI's answer in pieces as Ollama writes it. `record` is record_text() output and
+    `terms` the word-list entries to use (glossary.term_hint). Yields NOT_IN_RECORD alone if the
     record doesn't answer the question, OFF_TOPIC alone if it isn't a question about the medicine. Raises AiUnavailable if Ollama can't be used."""
     body = {
         "model": model_name(),
@@ -235,7 +254,9 @@ def stream_answer(d: dict, question: str, language: str):
         "options": {"temperature": 0, "num_predict": 160},  # 0: same question, same answer
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT.format(language=LANGUAGE_NAMES.get(language, "English"))},
-            {"role": "user", "content": f"MEDICINE RECORD:\n{record_text(d)}\n\nQUESTION: {question}{_glossary(question)}"},
+            {"role": "user", "content": f"MEDICINE RECORD:\n{record}\n\nQUESTION: {question}{_glossary(question)}"
+             # The agreed word for each medical term, so answers match the records' wording.
+             + (f"\nUSE THESE WORDS: {terms}" if terms else "")},
         ],
     }
     req = urllib.request.Request(

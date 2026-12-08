@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
-from .. import catalog
+from .. import catalog, glossary
 from ..database import get_db
 from ..models import LookAlikePair, Medicine, MedicineCode, MedicineStatus, MedicineText, utcnow
 from ..schemas import CodeIn, MedicineIn
@@ -62,6 +62,20 @@ def validate(db: Session, body: MedicineIn, medicine_id: int | None) -> None:
         same = same.where(Medicine.id != medicine_id)
     if db.scalar(same) is not None:
         errors["genericName"] = "duplicate_record"
+
+    # Medicine names are never translated: a Filipino/Cebuano text must keep every name its
+    # English text has, exactly (e.g. "Biogesic", not "Biyogesik"). See app/glossary.py.
+    look_alike_names = db.scalars(select(Medicine.display_name).where(Medicine.id.in_([la.id for la in body.look_alikes]))).all()
+    names = glossary.names_for({
+        "name": body.display_name, "generic": body.generic_name, "brand": body.brand_name,
+        "lookAlikes": [{"name": n} for n in look_alike_names],
+    })
+    for lang in ("fil", "ceb"):
+        if english and lang in body.texts:
+            for column, key in catalog.TEXT_FIELDS.items():
+                translated = getattr(body.texts[lang], column)
+                if translated and glossary.missing_names(getattr(english, column), translated, names):
+                    errors[f"texts.{lang}.{key}"] = "name_changed"
 
     others = {la.id for la in body.look_alikes}
     if medicine_id in others:

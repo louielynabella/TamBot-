@@ -315,6 +315,9 @@ const en = {
       codesSaveFirst: 'Save the medicine first, then link its barcodes.',
       codeRemove: (code) => `Unlink ${code}`,
       linkCode: 'Link code',
+      glossary: {
+        useTerms: (pairs) => `Word list: ${pairs.map(([en, word]) => `${en} → ${word}`).join(' · ')}`,
+      },
       fda: {
         heading: 'Find in the FDA list',
         hint: 'Search the Philippine FDA list of registered products by generic name, brand, strength or registration number. Picking one fills in the details below.',
@@ -336,6 +339,7 @@ const en = {
         required_for_verified: 'English "Uses" is required before a medicine can be verified.',
         duplicate_record: 'A record with this generic name, strength and form already exists.',
         self_look_alike: 'A medicine cannot be its own look-alike.',
+        name_changed: 'Keep every medicine name exactly as the English text writes it (names are never translated).',
         unknown_medicine: 'One of the look-alike medicines no longer exists.',
       },
     },

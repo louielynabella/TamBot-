@@ -126,7 +126,15 @@ Pick a task, tell the group you've taken it, and keep each change small. In orde
     should read every line (on the kiosk, in both languages) and fix the wording, then check
     the safety messages (refusals, look-alike warning) with Pharmacy. Also check the
     Tagalog/Bisaya question words (`LOCAL_WORDS` in `backend/app/services/ask.py`).
-  - Medicine text: Pharmacy enters it in the admin panel's FIL / CEB tabs.
+  - Medicine text: Pharmacy enters it in the admin panel's FIL / CEB tabs. Names stay exactly
+    as in English (the form refuses a changed name), and each field suggests the word-list
+    term for its medical words.
+  - **Word list and names** (`backend/app/glossary.py`): a native speaker should check every
+    Filipino and Cebuano word in `MEDICAL_TERMS`, and Pharmacy should add the ward's own
+    medicines to `NEVER_TRANSLATE`.
+  - **Native-speaker check of 5 medicines:** once their FIL / CEB text is entered, run
+    `python -m app.translation_review --limit 5` in `backend/`, give the reviewer the CSV,
+    then make their corrections in the admin panel.
   - Read aloud: Filipino and Cebuano use Meta's MMS-TTS voices (offline, non-commercial licence).
     A medicine is read in those languages only once Pharmacy has entered its text in them;
     until then it is read in English. Native speakers should check the draft section words

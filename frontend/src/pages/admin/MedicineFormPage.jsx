@@ -11,6 +11,7 @@ import en from '../../i18n/en.js'
 import {
   createMedicine,
   fieldErrors,
+  getGlossary,
   getMedicineRecord,
   linkCode,
   listMedicineRecords,
@@ -19,6 +20,7 @@ import {
 } from '../../services/api.js'
 import { formatDate, timeAgo } from '../../services/format.js'
 import FdaLookup from './FdaLookup.jsx'
+import { missingTerms } from './glossaryHints.js'
 import LookAlikeEditor from './LookAlikeEditor.jsx'
 import { linkErrorMessage } from './linkErrors.js'
 import './admin.css'
@@ -82,6 +84,7 @@ export default function MedicineFormPage() {
   const [saving, setSaving] = useState(false)
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkError, setLinkError] = useState(null)
+  const [terms, setTerms] = useState([]) // medical word list, for hints in the FIL / CEB tabs
   const [fdaPicked, setFdaPicked] = useState(null) // registration number the form was filled from
 
   useEffect(() => {
@@ -89,6 +92,9 @@ export default function MedicineFormPage() {
     listMedicineRecords()
       .then((d) => current && setCandidates(d.records))
       .catch(() => {})
+    getGlossary()
+      .then((g) => current && setTerms(g.terms))
+      .catch(() => {}) // no hints is fine: the form still works
     if (!isNew) {
       getMedicineRecord(id)
         .then((rec) => {
@@ -240,19 +246,24 @@ export default function MedicineFormPage() {
           <Tabs size="s" label={f.sections.text} tabs={LANGS.map((l) => ({ id: l, label: f.languages[l] }))} value={lang} onChange={setLang} />
           <p className="form-field__hint">{lang === 'en' ? f.textHint : f.translationHint}</p>
           <div role="tabpanel" id={`panel-${lang}`} aria-labelledby={`tab-${lang}`} className="med-form__texts">
-            {TEXT_KEYS.map((key) => (
-              <FormField
-                key={`${lang}-${key}`}
-                as="textarea"
-                rows={3}
-                label={f.fields[key]}
-                lang={lang === 'en' ? undefined : lang}
-                error={errorFor(`texts.${lang}.${key}`)}
-                value={form.texts[lang][key]}
-                onChange={(e) => setText(key, e.target.value)}
-                maxLength={4000}
-              />
-            ))}
+            {TEXT_KEYS.map((key) => {
+              // In the FIL / CEB tabs: the word-list term for each medical word the English text uses.
+              const suggest = lang === 'en' ? [] : missingTerms(terms, form.texts.en[key], form.texts[lang][key], lang)
+              return (
+                <FormField
+                  key={`${lang}-${key}`}
+                  as="textarea"
+                  rows={3}
+                  label={f.fields[key]}
+                  lang={lang === 'en' ? undefined : lang}
+                  hint={suggest.length ? f.glossary.useTerms(suggest) : null}
+                  error={errorFor(`texts.${lang}.${key}`)}
+                  value={form.texts[lang][key]}
+                  onChange={(e) => setText(key, e.target.value)}
+                  maxLength={4000}
+                />
+              )
+            })}
           </div>
         </section>
 

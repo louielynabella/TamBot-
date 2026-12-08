@@ -18,6 +18,7 @@ env/
 
 # --- Local data ---
 *.db
+translation-review.csv
 *.sqlite3
 
 # --- ML / voice model files (large, downloaded separately; see README) ---
