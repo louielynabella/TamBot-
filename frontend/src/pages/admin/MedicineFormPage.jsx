@@ -6,10 +6,12 @@ import Toggle from '../../components/atoms/Toggle.jsx'
 import FormField from '../../components/molecules/FormField.jsx'
 import InlineAlert from '../../components/molecules/InlineAlert.jsx'
 import AdminHeader from '../../components/organisms/AdminHeader.jsx'
+import DeleteRecordModal from '../../components/organisms/modals/DeleteRecordModal.jsx'
 import LinkCodeModal from '../../components/organisms/modals/LinkCodeModal.jsx'
 import en from '../../i18n/en.js'
 import {
   createMedicine,
+  deleteMedicine,
   fieldErrors,
   getGlossary,
   getMedicineRecord,
@@ -19,6 +21,7 @@ import {
   updateMedicine,
 } from '../../services/api.js'
 import { formatDate, timeAgo } from '../../services/format.js'
+import AiDraft from './AiDraft.jsx'
 import FdaLookup from './FdaLookup.jsx'
 import { missingTerms } from './glossaryHints.js'
 import LookAlikeEditor from './LookAlikeEditor.jsx'
@@ -81,8 +84,10 @@ export default function MedicineFormPage() {
   const [candidateQuery, setCandidateQuery] = useState('')
   const [lang, setLang] = useState('en')
   const [errors, setErrors] = useState({})
-  const [notice, setNotice] = useState(state?.notice ?? null) // 'created' | 'saved' | 'fixErrors' | 'saveError' | 'loadError'
+  const [notice, setNotice] = useState(state?.notice ?? null) // 'created' | 'saved' | 'fixErrors' | 'saveError' | 'loadError' | 'deleteError'
   const [saving, setSaving] = useState(false)
+  const [drafting, setDrafting] = useState(false) // the AI is writing
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkError, setLinkError] = useState(null)
   const [terms, setTerms] = useState([]) // medical word list, for hints in the FIL / CEB tabs
@@ -174,6 +179,29 @@ export default function MedicineFormPage() {
     setFdaPicked(p.registrationNumber)
   }
 
+  // Put an AI draft in the form: empty boxes only, and back to "draft" so a person must verify it again.
+  // Returns the names of the boxes the backend's checks want looked at first.
+  const onDraft = ({ texts, warnings }) => {
+    const filled = new Set()
+    const merged = structuredClone(form.texts)
+    for (const l of LANGS) {
+      for (const key of TEXT_KEYS) {
+        if (merged[l][key].trim() || !texts[l][key]) continue
+        merged[l][key] = texts[l][key]
+        filled.add(`texts.${l}.${key}`)
+      }
+    }
+    const flagged = Object.entries(warnings).filter(([box]) => filled.has(box))
+    // The form can't be edited while the AI writes, so `form` is still the current one.
+    setForm((prev) => ({ ...prev, status: 'draft', texts: merged }))
+    setErrors(Object.fromEntries(flagged))
+    setNotice(null)
+    return flagged.map(([box]) => {
+      const [, l, key] = box.split('.')
+      return `${f.languages[l]} – ${f.fields[key]}`
+    })
+  }
+
   const onLink = async (code, reset) => {
     try {
       const { codes } = await linkCode(id, code)
@@ -191,11 +219,24 @@ export default function MedicineFormPage() {
     setRecord((r) => ({ ...r, codes: r.codes.filter((c) => c !== code) }))
   }
 
+  const onDelete = async () => {
+    setDeleteOpen(false)
+    setSaving(true) // no saving (or deleting twice) while the delete is running
+    setNotice(null)
+    try {
+      await deleteMedicine(id)
+      navigate('/admin/medicines', { replace: true })
+    } catch {
+      setNotice('deleteError')
+      setSaving(false)
+    }
+  }
+
   const verified = form.status === 'verified'
   const others = candidates.filter((c) => String(c.id) !== id)
   const title = isNew ? f.addTitle : f.editTitle(record?.name ?? '')
   const subtitle = isNew ? f.addSubtitle : record && f.editSubtitle(timeAgo(record.updatedAt))
-  const NOTICE_TONE = { created: 'success', saved: 'success', fixErrors: 'error', saveError: 'error', loadError: 'error' }
+  const NOTICE_TONE = { created: 'success', saved: 'success', fixErrors: 'error', saveError: 'error', loadError: 'error', deleteError: 'error' }
 
   return (
     <>
@@ -203,17 +244,23 @@ export default function MedicineFormPage() {
         <Button variant="ghost" size="s" icon="back" onClick={() => navigate('/admin/medicines')}>
           {f.back}
         </Button>
-        <Button variant="primary" size="s" icon="tick" disabled={saving || notice === 'loadError'} onClick={save}>
+        {!isNew && (
+          <Button variant="danger" size="s" icon="trash" disabled={saving || drafting || !record} onClick={() => setDeleteOpen(true)}>
+            {t.admin.deleteModal.delete}
+          </Button>
+        )}
+        <Button variant="primary" size="s" icon="tick" disabled={saving || drafting || notice === 'loadError'} onClick={save}>
           {saving ? f.saving : f.save}
         </Button>
       </AdminHeader>
 
       <form
         className="admin-page med-form"
+        inert={drafting ? '' : undefined} // React 18 needs a string here
         noValidate
         onSubmit={(e) => {
           e.preventDefault()
-          save()
+          if (!saving && !drafting) save()
         }}
       >
         {notice && <InlineAlert tone={NOTICE_TONE[notice]} size="s" title={f[notice]} />}
@@ -260,6 +307,15 @@ export default function MedicineFormPage() {
               {f.labelLink} dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={record.labelSource.setId}
             </InlineAlert>
           )}
+          <AiDraft
+            form={form}
+            strings={f.ai}
+            hasEmpty={LANGS.some((l) => TEXT_KEYS.some((key) => !form.texts[l][key].trim()))}
+            busy={drafting}
+            disabled={saving || (!isNew && !record)}
+            onBusy={setDrafting}
+            onDraft={onDraft}
+          />
           <Tabs size="s" label={f.sections.text} tabs={LANGS.map((l) => ({ id: l, label: f.languages[l] }))} value={lang} onChange={setLang} />
           <p className="form-field__hint">{lang === 'en' ? f.textHint : f.translationHint}</p>
           <div role="tabpanel" id={`panel-${lang}`} aria-labelledby={`tab-${lang}`} className="med-form__texts">
@@ -312,6 +368,15 @@ export default function MedicineFormPage() {
         </section>
       </form>
 
+      <DeleteRecordModal
+        open={deleteOpen}
+        recordName={record ? `${record.name} ${record.strength} ${record.form.toLowerCase()}` : ''}
+        codeCount={record?.codes.length ?? 0}
+        strings={t.admin.deleteModal}
+        cancelLabel={t.common.cancel}
+        onCancel={() => setDeleteOpen(false)}
+        onDelete={onDelete}
+      />
       <LinkCodeModal
         open={linkOpen}
         recordName={record ? `${record.name} ${record.strength}` : ''}

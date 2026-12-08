@@ -52,5 +52,17 @@ class MedicineIn(CamelModel):
     look_alikes: list[LookAlikeIn] = []
 
 
+class DraftIn(CamelModel):
+    """What the admin's "Draft with AI" sends: the medicine, and the text to work from."""
+
+    display_name: str = Field("", max_length=120)
+    generic_name: str = Field(min_length=1, max_length=120)
+    brand_name: str | None = Field(None, max_length=120)
+    strength: str = Field(min_length=1, max_length=60)
+    dosage_form: str = Field(min_length=1, max_length=60)
+    english: TextsIn = TextsIn()  # sections already written: translated, never rewritten
+    leaflet: str = Field("", max_length=60_000)  # a full package insert fits
+
+
 class CodeIn(CamelModel):
     code: str = Field(min_length=1, max_length=40)

@@ -201,6 +201,12 @@ export function fieldErrors(err) {
  */
 export const searchFdaProducts = (query) => request(`/api/admin/fda-products?q=${encodeURIComponent(query)}`)
 
+/**
+ * "Draft with AI": { texts: { en, fil, ceb }, warnings: { 'texts.fil.uses': errorCode }, model }. Nothing is saved.
+ * Rejects with ApiError 503 (detail.error = ai_key_missing | ai_offline | ...; see admin.form.ai.errors).
+ */
+export const draftMedicineText = (details) => send('POST', '/api/admin/draft', details)
+
 /** Never-translate medicine names and the EN/FIL/CEB medical word list: { names, terms: [{ en, fil, ceb }] }. */
 export const getGlossary = () => request('/api/admin/glossary')
 

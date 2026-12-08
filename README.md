@@ -339,6 +339,19 @@ right reply, Filipino/Cebuano questions are understood, and wrong AI answers are
 `python -m app.seed --reset` wipes the medicine tables and seeds again. The text is general
 sample information for testing, **not** pharmacy-verified content.
 
+**Draft with AI (admin form, optional):** the button fills the empty Explanation boxes in English,
+Filipino and Cebuano, using Google Gemini. It needs internet only while drafting; the kiosk stays
+offline. To set it up, create a key at https://aistudio.google.com/apikey, put it in `backend/.env`
+as `GEMINI_API_KEY=...`, and restart the backend. Never commit the key.
+
+- Paste the package leaflet first, or the AI writes from memory. Never paste patient information:
+  on the free tier, Google may use what is sent to improve its products.
+- Nothing is saved until the admin saves, and the record goes back to Draft. Pharmacy and native
+  speakers must check the text before it is marked Verified.
+- Google's [API terms](https://ai.google.dev/gemini-api/terms) don't allow use in clinical practice
+  or to provide medical advice. Use it for the prototype only, and settle this before a real ward uses it.
+- After changing `services/drafting.py`, run `python -m tests.check_drafting` (no key needed).
+
 **FDA reference list:** `python -m app.fda_import` downloads the Philippine FDA list of
 registered drug products (about 50,000, medical devices left out) and loads it into
 `tambot.db`. The admin's **Add medicine** form can then search it and fill in the generic
@@ -402,6 +415,7 @@ Useful dev URLs:
 | `POST /api/admin/medicines`, `GET/PUT/DELETE /api/admin/medicines/{id}` | live: create, read, update, delete (validated) |
 | `POST /api/admin/medicines/{id}/codes`, `DELETE .../codes/{code}` | live: link/unlink a barcode (GTIN-13 check digit, no duplicates) |
 | `GET /api/admin/fda-products?q=` | live: up to 10 FDA-registered products matching every word of `q` (generic, brand, strength or registration number); `loaded: false` until `python -m app.fda_import` has run |
+| `POST /api/admin/draft` | live: AI draft of a medicine's explanation in three languages (Gemini, needs internet); saves nothing; 503 `ai_key_missing`, `ai_offline`, ... |
 | `GET /api/users`, `GET /api/users/me` | list is live (DB); `me` is fake until auth |
 | `GET /api/scans/current` | live: reads EAN-13 codes in the newest camera frame (OpenCV + pyzbar) and matches each to a verified medicine (`medicine: null` = not registered); 503 `camera_unavailable` / `barcode_reader_unavailable` |
 | `GET /api/scans/preview` | live: camera preview as an MJPEG stream (`<img src>`) |
