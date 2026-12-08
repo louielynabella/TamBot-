@@ -185,7 +185,7 @@ const ceb = {
     placeholder: 'I-type ang ngalan sa tambal',
     matches: (n) => `${n} ang parehas`,
     noMatch: 'Walay parehas. Tan-awa ang spelling.',
-    keys: { clear: 'Papasa tanan', space: 'Space', delete: 'Papasa' },
+    keys: { clear: 'Papasa tanan', space: 'Space', delete: 'Papasa', symbols: '?123, mga numero ug simbolo', letters: 'ABC, mga letra' },
   },
   modals: {
     lookAlike: {
