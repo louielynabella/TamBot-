@@ -35,6 +35,7 @@ const mock = (value, ms = 150) => new Promise((resolve) => setTimeout(() => reso
 /** Kiosk status for one medicine record: look-alike beats verified because it needs a check. */
 export function kioskStatus(medicine) {
   if (!medicine) return 'notfound'
+  if (medicine.status === 'draft') return 'sample' // demo only (KIOSK_SHOW_SAMPLES)
   return medicine.lookAlikeIds.length ? 'lookalike' : 'verified'
 }
 
@@ -72,7 +73,7 @@ export const getMedicine = (id, lang = 'en') => request(`/api/medicines/${encode
 export const getMedicineByBarcode = (code, lang = 'en') =>
   request(`/api/medicines/barcode/${encodeURIComponent(code)}?lang=${lang}`)
 
-/** Verified medicines whose name contains `query`. Empty query returns nothing (search screen starts blank). */
+/** Up to 50 medicines whose name contains `query`. Empty query returns nothing (search screen starts blank). */
 export const searchMedicines = async (query) => {
   const q = query.trim()
   if (!q) return []
@@ -158,8 +159,9 @@ export const getPowerStatus = () => {
 
 // ---------- Admin ----------
 
-/** All records, drafts included: { records, total, lastEdited (ISO) }. */
-export const listMedicineRecords = () => request('/api/admin/medicines')
+/** One page of records, drafts included: { records, total (all matches), lastEdited (ISO) }. */
+export const listMedicineRecords = ({ q = '', page = 1, size = 50 } = {}) =>
+  request(`/api/admin/medicines?q=${encodeURIComponent(q)}&page=${page}&size=${size}`)
 
 /** One record for the edit form, with raw text for every language. */
 export const getMedicineRecord = (id) => request(`/api/admin/medicines/${encodeURIComponent(id)}`)

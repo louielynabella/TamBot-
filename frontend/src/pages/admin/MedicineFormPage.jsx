@@ -78,6 +78,7 @@ export default function MedicineFormPage() {
   const [form, setForm] = useState(EMPTY_FORM)
   const [record, setRecord] = useState(null) // last saved copy: codes, dates
   const [candidates, setCandidates] = useState([])
+  const [candidateQuery, setCandidateQuery] = useState('')
   const [lang, setLang] = useState('en')
   const [errors, setErrors] = useState({})
   const [notice, setNotice] = useState(state?.notice ?? null) // 'created' | 'saved' | 'fixErrors' | 'saveError' | 'loadError'
@@ -89,9 +90,6 @@ export default function MedicineFormPage() {
 
   useEffect(() => {
     let current = true
-    listMedicineRecords()
-      .then((d) => current && setCandidates(d.records))
-      .catch(() => {})
     getGlossary()
       .then((g) => current && setTerms(g.terms))
       .catch(() => {}) // no hints is fine: the form still works
@@ -108,6 +106,20 @@ export default function MedicineFormPage() {
       current = false
     }
   }, [id, isNew])
+
+  // Look-alike choices: the records matching the picker's search box (there can be thousands).
+  useEffect(() => {
+    let current = true
+    const timer = setTimeout(() => {
+      listMedicineRecords({ q: candidateQuery })
+        .then((d) => current && setCandidates(d.records))
+        .catch(() => {})
+    }, 250)
+    return () => {
+      current = false
+      clearTimeout(timer)
+    }
+  }, [candidateQuery])
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }))
   const setText = (key, value) => setForm((prev) => ({ ...prev, texts: { ...prev.texts, [lang]: { ...prev.texts[lang], [key]: value } } }))
@@ -243,6 +255,11 @@ export default function MedicineFormPage() {
 
         <section className="med-form__section">
           <h2 className="med-form__heading">{f.sections.text}</h2>
+          {record?.labelSource && (
+            <InlineAlert tone="warning" size="s" title={f.labelSource(record.labelSource.name)}>
+              {f.labelLink} dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={record.labelSource.setId}
+            </InlineAlert>
+          )}
           <Tabs size="s" label={f.sections.text} tabs={LANGS.map((l) => ({ id: l, label: f.languages[l] }))} value={lang} onChange={setLang} />
           <p className="form-field__hint">{lang === 'en' ? f.textHint : f.translationHint}</p>
           <div role="tabpanel" id={`panel-${lang}`} aria-labelledby={`tab-${lang}`} className="med-form__texts">
@@ -269,7 +286,7 @@ export default function MedicineFormPage() {
 
         <section className="med-form__section">
           <h2 className="med-form__heading">{f.sections.lookAlikes}</h2>
-          <LookAlikeEditor value={form.lookAlikes} candidates={others} strings={f} error={errorFor('lookAlikes')} onChange={(v) => set('lookAlikes', v)} />
+          <LookAlikeEditor value={form.lookAlikes} candidates={others} query={candidateQuery} onQuery={setCandidateQuery} strings={f} error={errorFor('lookAlikes')} onChange={(v) => set('lookAlikes', v)} />
         </section>
 
         <section className="med-form__section">

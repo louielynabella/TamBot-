@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Button from '../../components/atoms/Button.jsx'
+import Input from '../../components/atoms/Input.jsx'
 import InlineAlert from '../../components/molecules/InlineAlert.jsx'
 import StatusChip from '../../components/atoms/StatusChip.jsx'
 import AdminHeader from '../../components/organisms/AdminHeader.jsx'
@@ -15,6 +16,7 @@ import './admin.css'
 
 const t = en
 const r = t.admin.records
+const PAGE_SIZE = 50
 
 function recordChip(record) {
   if (record.status === 'draft') return <StatusChip status="scanning" size="s" label={r.draft} />
@@ -29,21 +31,44 @@ export default function MedicineRecordsPage() {
   const [pageError, setPageError] = useState(null)
   const navigate = useNavigate()
 
-  const load = useCallback(
-    () =>
-      listMedicineRecords()
-        .then(setData)
-        .catch(() => setPageError(r.loadError)),
-    [],
-  )
+  const [query, setQuery] = useState('') // what is in the search box
+  const [view, setView] = useState({ q: '', page: 1 }) // what the table shows
+  const latest = useRef(0) // number of the newest request, so a slow older reply is ignored
+
+  const load = useCallback(() => {
+    const request = ++latest.current
+    return listMedicineRecords({ ...view, size: PAGE_SIZE })
+      .then((d) => {
+        if (request !== latest.current) return
+        // Deleting the last record of the last page leaves it empty: go back one.
+        if (d.records.length === 0 && d.total > 0) setView((v) => ({ ...v, page: Math.ceil(d.total / PAGE_SIZE) }))
+        else setData(d)
+      })
+      .catch(() => request === latest.current && setPageError(r.loadError))
+  }, [view])
   useEffect(() => {
     load()
   }, [load])
 
+  // Search once typing pauses (250 ms), from page 1.
+  useEffect(() => {
+    const q = query.trim()
+    const timer = setTimeout(() => setView((v) => (v.q === q ? v : { q, page: 1 })), 250)
+    return () => clearTimeout(timer)
+  }, [query])
+
+  const pages = Math.max(1, Math.ceil(data.total / PAGE_SIZE))
+  const goTo = (page) => setView((v) => ({ ...v, page }))
+
   const fullName = (rec) => `${rec.name} ${rec.strength} ${rec.form.toLowerCase()}`
 
   const columns = [
-    { key: 'name', header: r.cols.medicine, render: (rec) => <span className="records__name">{rec.name}</span> },
+    { key: 'name', header: r.cols.medicine, render: (rec) => (
+      <>
+        <span className="records__name">{rec.name}</span>
+        {rec.brand && <span className="records__brand">{rec.brand}</span>}
+      </>
+    ) },
     { key: 'strength', header: r.cols.strength, render: (rec) => `${rec.strength} · ${rec.form}` },
     { key: 'status', header: r.cols.status, render: recordChip },
     { key: 'codes', header: r.cols.codes, render: (rec) => rec.codes.length },
@@ -78,7 +103,15 @@ export default function MedicineRecordsPage() {
       </AdminHeader>
       <div className="admin-page">
         {pageError && <InlineAlert tone="error" size="s" title={pageError} />}
-        <DataTable caption={t.admin.nav.medicines} columns={columns} rows={data.records} emptyText={r.empty} />
+        <Input size="m" type="search" icon="search" aria-label={r.search} placeholder={r.search} value={query} onChange={(e) => setQuery(e.target.value)} maxLength={100} />
+        <DataTable caption={t.admin.nav.medicines} columns={columns} rows={data.records} emptyText={view.q ? r.noMatch : r.empty} />
+        {pages > 1 && (
+          <nav className="records__pages" aria-label={t.admin.nav.medicines}>
+            <Button variant="ghost" size="s" icon="back" iconOnly label={r.previous} disabled={view.page <= 1} onClick={() => goTo(view.page - 1)} />
+            <span aria-live="polite">{r.page(view.page, pages)}</span>
+            <Button variant="ghost" size="s" icon="next" iconOnly label={r.next} disabled={view.page >= pages} onClick={() => goTo(view.page + 1)} />
+          </nav>
+        )}
       </div>
 
       <DeleteRecordModal

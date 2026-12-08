@@ -291,6 +291,20 @@ On Windows, reload stops the old server with Ctrl+C, so it only works when the b
 a normal terminal window. Started from a background tool, it hangs at `Reloading...` and keeps
 serving the old code; then stop it and start it again in a terminal.
 
+**Sample records from the FDA list:** `python -m app.fda_samples` copies 10,000 of the FDA
+products into Medicine records for testing (one per generic + strength + form; human medicines
+only, currently registered ones first). They are **drafts**, so the kiosk hides them unless
+`KIOSK_SHOW_SAMPLES=1` is in `backend/.env` (demos only; leave it off on a real kiosk). Then Search
+shows them marked "Sample, not verified", without read aloud or Ask. Run it after `app.seed` and `app.fda_import`. `--count 500` sets another
+number; `--remove` deletes the samples nobody has edited.
+
+**Draft explanations for the samples:** `python -m app.label_texts` (after `app.fda_samples`) fills
+in uses, precautions, side effects and storage for the samples that match an official US drug
+label with the same active ingredients and route. The labels are in `backend/app/data/` (from
+[openFDA](https://open.fda.gov), public domain), so this works offline. The dosage is filled in
+only when the label's whole dosage text is safe to copy. The text is **not** pharmacy-checked and
+may not fit the Philippine product: the records stay drafts, and the form shows a warning.
+
 **Medicine names and the word list (`backend/app/glossary.py`):** TamBot never translates
 medicine text live. Each language's text is written in the admin panel by a person, checked by
 a native speaker and Pharmacy, and stored in the database. The glossary keeps that text
@@ -384,7 +398,7 @@ Useful dev URLs:
 | `GET /api/medicines?q=` | live: verified medicines, name search |
 | `GET /api/medicines/{id}?lang=en|fil|ceb` | live: one medicine + explanation (falls back to English) |
 | `GET /api/medicines/barcode/{code}` | live: 404 `not_found` if no verified medicine has that code |
-| `GET /api/admin/medicines` | live: all records, drafts included |
+| `GET /api/admin/medicines?q=&page=&size=` | live: one page of records (default 50), drafts included, verified first; `total` counts all matches |
 | `POST /api/admin/medicines`, `GET/PUT/DELETE /api/admin/medicines/{id}` | live: create, read, update, delete (validated) |
 | `POST /api/admin/medicines/{id}/codes`, `DELETE .../codes/{code}` | live: link/unlink a barcode (GTIN-13 check digit, no duplicates) |
 | `GET /api/admin/fda-products?q=` | live: up to 10 FDA-registered products matching every word of `q` (generic, brand, strength or registration number); `loaded: false` until `python -m app.fda_import` has run |
@@ -406,7 +420,7 @@ Still mocked in `frontend/src/services/api.js` (each says which phase replaces i
 
 `medicines` (one product), `medicine_texts` (its explanation per language), `medicine_codes`
 (barcodes, unique across all medicines), `look_alike_pairs`, `users`, `fda_products` (the FDA
-reference list, replaced whole by each import). No patient data is stored.
+reference list, replaced whole by each import), `fda_samples` (which records are test samples), `label_texts` (which US label a sample's text came from). No patient data is stored.
 
 **Why a local SQLite file and not an online database (Supabase, Neon):** the kiosk must keep
 working in the ward when the Wi-Fi or internet is down, and the hospital's medicine data

@@ -20,6 +20,7 @@ const fil = {
     darkMode: 'Madilim na mode',
   },
   status: {
+    sample: 'Sample, hindi beripikado',
     verified: 'Beripikado',
     lookalike: 'Kamukha',
     notfound: 'Hindi nahanap',
@@ -88,6 +89,8 @@ const fil = {
     confuseWith: (name) => `Huwag ipagkamali sa ${name}`,
     tabs: { uses: 'Gamit', precautions: 'Pag-iingat', sideEffects: 'Side effects', storage: 'Pagtatago' },
     howToTake: 'Paano inumin',
+    sampleWarning: 'Sample para sa pagsubok. Hindi pa nasuri ng Pharmacy: huwag gamitin sa pag-aalaga ng pasyente.',
+    noText: 'Wala pang impormasyon dito. Magtanong sa Pharmacy.',
     loadError: 'Hindi ma-load ang gamot na ito. Bumalik at subukang muli.',
     photo: 'Larawan ng produkto',
     barcode: (c) => `Barcode ${c}`,

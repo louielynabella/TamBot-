@@ -4,6 +4,20 @@
   font-size: var(--fs-p-s);
 }
 
+.records__brand {
+  display: block;
+  font-size: var(--fs-p-xs);
+  color: var(--color-text-secondary);
+}
+
+.records__pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  font-size: var(--fs-p-s);
+}
+
 .records__actions {
   display: inline-flex;
   gap: var(--space-4);

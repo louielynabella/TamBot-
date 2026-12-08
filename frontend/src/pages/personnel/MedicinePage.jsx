@@ -67,7 +67,7 @@ export default function MedicinePage() {
       .then((m) => {
         if (!current) return
         setMedicine(m)
-        if (!alreadyRead.current) play()
+        if (!alreadyRead.current && m.status !== 'draft') play() // samples are never read aloud
       })
       .catch(() => current && setFailedKey(`${id}:${language}`))
     return () => {
@@ -103,6 +103,7 @@ export default function MedicinePage() {
   useEffect(() => {
     setVoiceHandlers({
       readAgain: () => {
+        if (medicine?.status === 'draft') return
         if (player.current) player.current.currentTime = 0
         play()
       },
@@ -126,6 +127,8 @@ export default function MedicinePage() {
   if (!medicine) return <div className="kiosk-page" aria-busy="true" />
 
   const lookAlike = medicine.lookAlikes[0]
+  // An FDA sample (demo only): not verified, so no read aloud and no Ask.
+  const sample = medicine.status === 'draft'
   const fromResults = state?.from === 'results'
   const sound = audio.key === requestKey ? audio : { status: 'idle', elapsed: 0, duration: 0 }
   const busy = sound.status === 'loading' || sound.status === 'playing' // show the progress bar
@@ -140,7 +143,7 @@ export default function MedicinePage() {
     <div className="kiosk-page medicine">
       <div className="medicine__main">
         <div className="medicine__chips">
-          <StatusChip status="verified" size="s" label={t.status.verified} />
+          <StatusChip status={sample ? 'info' : 'verified'} size="s" label={sample ? t.status.sample : t.status.verified} />
           {lookAlike && <StatusChip status="lookalike" size="s" label={t.status.lookalike} />}
         </div>
         <h1 className="t-display-s">{medicine.name}</h1>
@@ -148,6 +151,7 @@ export default function MedicinePage() {
           <DoseChip strength={medicine.strength} form={medicine.form} size="m" />
           <span className="t-p-s t-secondary">{t.medicine.generic(medicine.generic)}</span>
         </div>
+        {sample && <InlineAlert tone="warning" size="s" title={t.medicine.sampleWarning} />}
         {lookAlike && <InlineAlert tone="warning" size="s" title={t.medicine.confuseWith(`${lookAlike.name} ${lookAlike.strength}`)} />}
 
         <Tabs
@@ -169,6 +173,7 @@ export default function MedicinePage() {
               <h2 className="t-caps medicine__subhead">{t.medicine.tabs.uses}</h2>
             </>
           )}
+          {sample && medicine.info[tab].length === 0 && <p>{t.medicine.noText}</p>}
           <ul>
             {medicine.info[tab].map((line) => (
               <li key={line}>{line}</li>
@@ -187,11 +192,11 @@ export default function MedicinePage() {
         <p className="t-p-tiny t-caption">
           {t.medicine.barcode(medicine.codes[0] ?? '—')}
           <br />
-          {t.medicine.verifiedBy(formatDate(medicine.verifiedOn), medicine.verifiedBy)}
+          {!sample && t.medicine.verifiedBy(formatDate(medicine.verifiedOn), medicine.verifiedBy)}
         </p>
         <div className="medicine__side-actions">
-          {!busy && <AudioPlayer playing={false} labels={audioLabels} onPlay={play} />}
-          <Button
+          {!busy && !sample && <AudioPlayer playing={false} labels={audioLabels} onPlay={play} />}
+          {!sample && <Button
             variant="secondary"
             size="l"
             icon="mic"
@@ -203,7 +208,7 @@ export default function MedicinePage() {
             }}
           >
             {t.ask.open}
-          </Button>
+          </Button>}
           <Button variant="ghost" size="l" icon="back" fullWidth onClick={() => (fromResults ? navigate('/personnel/results') : navigate(-1))}>
             {fromResults ? t.medicine.back : t.medicine.backGeneric}
           </Button>
