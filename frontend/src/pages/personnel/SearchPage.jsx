@@ -9,6 +9,7 @@ import './personnel.css'
 
 // Below this many letters an empty result is normal typing, not a spelling problem.
 const MIN_QUERY_FOR_ERROR = 3
+const MAX_RESULTS = 50 // KIOSK_RESULTS in backend/app/catalog.py
 
 export default function SearchPage() {
   const navigate = useNavigate()
@@ -43,14 +44,20 @@ export default function SearchPage() {
           />
           {noMatch && <p className="search__error" role="alert">{t.search.noMatch}</p>}
         </div>
-        {query && !noMatch && <p className="t-p-xs t-secondary">{t.search.matches(matches.length)}</p>}
+        {query && !noMatch && <p className="t-p-xs t-secondary">{t.search.matches(matches.length < MAX_RESULTS ? matches.length : `${MAX_RESULTS}+`)}</p>}
         <div className="search__list">
           {matches.map((m) => (
             <SearchResultRow
               key={m.id}
               name={m.name}
-              detail={`${m.strength} · ${m.form}`}
-              chip={m.kioskStatus === 'lookalike' ? { status: 'lookalike', label: t.status.lookalike } : null}
+              detail={[m.brand, m.strength, m.form].filter(Boolean).join(' · ')}
+              chip={
+                m.kioskStatus === 'lookalike'
+                  ? { status: 'lookalike', label: t.status.lookalike }
+                  : m.kioskStatus === 'sample'
+                    ? { status: 'info', label: t.status.sample }
+                    : null
+              }
               onSelect={() => navigate(`/personnel/medicine/${m.id}`, { state: { from: 'search' } })}
             />
           ))}

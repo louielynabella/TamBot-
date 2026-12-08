@@ -1,4 +1,5 @@
-"""Kiosk medicine routes. Verified records only: drafts never reach the kiosk."""
+"""Kiosk medicine routes. Verified records only, plus, in a demo (KIOSK_SHOW_SAMPLES=1), FDA samples
+with status "draft", which the kiosk marks as not verified."""
 
 from typing import Literal
 
@@ -15,9 +16,9 @@ Language = Literal["en", "fil", "ceb"]
 
 @router.get("")
 def list_medicines(q: str = "", db: Session = Depends(get_db)):
-    """All verified medicines, or those whose display, generic or brand name contains `q`."""
+    """Up to 50 medicines whose display, generic or brand name contains `q`."""
     pairs = catalog.look_alike_map(db)
-    return [catalog.summary(m, pairs) for m in catalog.search(db, q)]
+    return [catalog.summary(m, pairs) for m in catalog.kiosk_search(db, q)]
 
 
 # Declared before /{medicine_id}: otherwise "barcode" would be parsed as an id and fail with 422.
@@ -32,7 +33,7 @@ def get_by_barcode(code: str, lang: Language = "en", db: Session = Depends(get_d
 
 @router.get("/{medicine_id}")
 def get_medicine(medicine_id: int, lang: Language = "en", db: Session = Depends(get_db)):
-    m = catalog.get(db, medicine_id)
+    m = catalog.kiosk_get(db, medicine_id)
     if m is None:
         raise HTTPException(404, {"error": "not_found", "id": medicine_id})
     return catalog.detail(db, m, lang)

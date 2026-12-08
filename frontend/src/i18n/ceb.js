@@ -20,6 +20,7 @@ const ceb = {
     darkMode: 'Ngitngit nga mode',
   },
   status: {
+    sample: 'Sample, wala ma-beripika',
     verified: 'Beripikado',
     lookalike: 'Susama',
     notfound: 'Wala makit-i',
@@ -88,6 +89,8 @@ const ceb = {
     confuseWith: (name) => `Ayaw ilibog sa ${name}`,
     tabs: { uses: 'Gamit', precautions: 'Pag-amping', sideEffects: 'Side effects', storage: 'Pagtipig' },
     howToTake: 'Unsaon pag-inom',
+    sampleWarning: 'Sample para sa pagsulay. Wala pa masusi sa Pharmacy: ayaw gamita sa pag-atiman sa pasyente.',
+    noText: 'Wala pay impormasyon dinhi. Pangutana sa Pharmacy.',
     loadError: 'Dili ma-load kining tambal. Balik ug sulayi pag-usab.',
     photo: 'Hulagway sa produkto',
     barcode: (c) => `Barcode ${c}`,

@@ -148,3 +148,25 @@ class FdaProduct(Base):
     manufacturer: Mapped[str] = mapped_column(Text, default="")
     # The registration's end date: an expired one may no longer be sold in the Philippines.
     expires_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+
+class FdaSample(Base):
+    """Marks a medicine record as a test sample copied from the FDA list (app/fda_samples.py),
+    so the samples can be removed again without touching real records."""
+
+    __tablename__ = "fda_samples"
+
+    medicine_id: Mapped[int] = mapped_column(ForeignKey("medicines.id", ondelete="CASCADE"), primary_key=True)
+    registration_number: Mapped[str] = mapped_column(String(64))
+
+
+class LabelText(Base):
+    """Which US drug label a sample's draft text came from (app/label_texts.py), so the admin
+    form can warn that it isn't pharmacy-checked."""
+
+    __tablename__ = "label_texts"
+
+    medicine_id: Mapped[int] = mapped_column(ForeignKey("medicines.id", ondelete="CASCADE"), primary_key=True)
+    set_id: Mapped[str] = mapped_column(String(64))  # the label's id on dailymed.nlm.nih.gov
+    label_name: Mapped[str] = mapped_column(String(200))
+    label_date: Mapped[str] = mapped_column(String(8))  # YYYYMMDD

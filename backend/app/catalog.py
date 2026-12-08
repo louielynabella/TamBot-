@@ -4,13 +4,14 @@ The JSON uses the same camelCase field names the React screens already use,
 so the frontend didn't need rewriting when it switched from mock data.
 """
 
+import os
 from datetime import timezone
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from . import glossary
-from .models import LookAlikePair, Medicine, MedicineCode, MedicineStatus
+from .models import FdaSample, LookAlikePair, Medicine, MedicineCode, MedicineStatus
 
 LANGUAGES = ("en", "fil", "ceb")
 FALLBACK_LANGUAGE = "en"
@@ -41,7 +42,7 @@ def look_alike_map(db: Session) -> dict[int, list[tuple[int, str]]]:
     return pairs
 
 
-def _iso_utc(dt) -> str | None:
+def iso_utc(dt) -> str | None:
     # SQLite drops the timezone on save; our timestamps are always UTC, so mark them as such.
     if dt is None:
         return None
@@ -61,7 +62,7 @@ def summary(m: Medicine, pairs: dict) -> dict:
         "verifiedOn": m.verified_on.isoformat() if m.verified_on else None,
         "verifiedBy": m.verified_by,
         "lookAlikeIds": [other for other, _ in pairs.get(m.id, [])],
-        "updatedAt": _iso_utc(m.updated_at),
+        "updatedAt": iso_utc(m.updated_at),
     }
 
 
@@ -122,13 +123,59 @@ def search(db: Session, q: str = "", verified_only: bool = True) -> list[Medicin
     stmt = _base_query().order_by(Medicine.generic_name, Medicine.strength)
     if verified_only:
         stmt = stmt.where(Medicine.status == MedicineStatus.verified)
+    return list(db.scalars(_name_filter(stmt, q)))
+
+
+KIOSK_RESULTS = 50  # a nurse narrows a longer list by typing more
+
+
+def samples_on_kiosk() -> bool:
+    """KIOSK_SHOW_SAMPLES=1 in backend/.env: demos only. Off by default, so a kiosk in a ward never
+    shows unverified text."""
+    return os.getenv("KIOSK_SHOW_SAMPLES", "0") == "1"
+
+
+def _on_kiosk():
+    """Condition: verified, or (in a demo) an FDA sample. Other drafts stay hidden."""
+    verified = Medicine.status == MedicineStatus.verified
+    return or_(verified, Medicine.id.in_(select(FdaSample.medicine_id))) if samples_on_kiosk() else verified
+
+
+def kiosk_search(db: Session, q: str) -> list[Medicine]:
+    """For the Search screen: verified first, then names that start with `q`. Scanning, label
+    reading, voice, Ask and read aloud use search() / get() instead: verified records only."""
+    starts = f"{q.strip()}%"
+    stmt = _name_filter(_base_query().where(_on_kiosk()), q).order_by(
+        Medicine.status != MedicineStatus.verified,
+        ~or_(Medicine.generic_name.ilike(starts), func.coalesce(Medicine.brand_name, "").ilike(starts)),
+        Medicine.generic_name, Medicine.strength, Medicine.id,
+    )
+    return list(db.scalars(stmt.limit(KIOSK_RESULTS)))
+
+
+def kiosk_get(db: Session, medicine_id: int) -> Medicine | None:
+    return db.scalar(_base_query().where(Medicine.id == medicine_id, _on_kiosk()))
+
+
+def _name_filter(stmt, q: str):
     q = q.strip()
-    if q:
-        like = f"%{q}%"  # SQLite LIKE is case-insensitive for ASCII, so "HYDR" finds "hydrOXYzine"
-        stmt = stmt.where(
-            or_(Medicine.display_name.ilike(like), Medicine.generic_name.ilike(like), Medicine.brand_name.ilike(like))
-        )
-    return list(db.scalars(stmt))
+    if not q:
+        return stmt
+    like = f"%{q}%"  # SQLite LIKE is case-insensitive for ASCII, so "HYDR" finds "hydrOXYzine"
+    return stmt.where(
+        or_(Medicine.display_name.ilike(like), Medicine.generic_name.ilike(like), Medicine.brand_name.ilike(like))
+    )
+
+
+def admin_page(db: Session, q: str, page: int, size: int) -> tuple[list[Medicine], int]:
+    """(one page of records, drafts included; how many match in all). The admin list can hold
+    thousands of records, so it is never loaded whole."""
+    total = db.scalar(_name_filter(select(func.count(Medicine.id)), q))
+    stmt = _name_filter(_base_query(), q).order_by(
+        Medicine.status != MedicineStatus.verified,  # false sorts first: verified, then drafts
+        Medicine.generic_name, Medicine.strength, Medicine.id,
+    )
+    return list(db.scalars(stmt.limit(size).offset((page - 1) * size))), total
 
 
 def get(db: Session, medicine_id: int, verified_only: bool = True) -> Medicine | None:

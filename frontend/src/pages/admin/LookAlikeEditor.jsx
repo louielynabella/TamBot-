@@ -4,9 +4,9 @@ import Input from '../../components/atoms/Input.jsx'
 
 /**
  * Pick which medicines this one can be confused with, and how (look / sound / both).
- * value: [{ id, kind, name, strength, form }] · candidates: all other records.
+ * value: [{ id, kind, name, strength, form }] · candidates: other records matching `query`.
  */
-export default function LookAlikeEditor({ value, candidates, strings, error, onChange }) {
+export default function LookAlikeEditor({ value, candidates, query, onQuery, strings, error, onChange }) {
   const [pick, setPick] = useState('')
   const taken = new Set(value.map((v) => v.id))
   const options = candidates.filter((c) => !taken.has(c.id))
@@ -39,6 +39,20 @@ export default function LookAlikeEditor({ value, candidates, strings, error, onC
         </div>
       ))}
       <div className="med-form__row">
+        <Input
+          size="m"
+          type="search"
+          icon="search"
+          aria-label={strings.lookAlikeSearch}
+          placeholder={strings.lookAlikeSearch}
+          value={query}
+          onChange={(e) => {
+            onQuery(e.target.value)
+            setPick('')
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()} // Enter would save the whole form
+          maxLength={100}
+        />
         <Input as="select" size="m" aria-label={strings.lookAlikePick} value={pick} invalid={Boolean(error)} onChange={(e) => setPick(e.target.value)}>
           <option value="">{strings.lookAlikePick}</option>
           {options.map((c) => (
@@ -47,7 +61,7 @@ export default function LookAlikeEditor({ value, candidates, strings, error, onC
             </option>
           ))}
         </Input>
-        <Button variant="secondary" size="s" icon="plus" disabled={!pick} onClick={add}>
+        <Button variant="secondary" size="s" icon="plus" disabled={!options.some((c) => String(c.id) === pick)} onClick={add}>
           {strings.lookAlikeAdd}
         </Button>
       </div>

@@ -6,13 +6,13 @@ shows them in the admin's language from i18n/en.js.
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, Response
-from sqlalchemy import delete, or_, select
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from .. import catalog, glossary
 from ..database import get_db
-from ..models import LookAlikePair, Medicine, MedicineCode, MedicineStatus, MedicineText, utcnow
+from ..models import LabelText, LookAlikePair, Medicine, MedicineCode, MedicineStatus, MedicineText, utcnow
 from ..schemas import CodeIn, MedicineIn
 
 # TODO(auth): protect every /api/admin route once sign-in exists.
@@ -36,7 +36,10 @@ def get_or_404(db: Session, medicine_id: int) -> Medicine:
 def admin_detail(db: Session, m: Medicine) -> dict:
     """Everything the edit form needs, including raw text for every language."""
     texts = {t.language: t for t in m.texts}
+    label = db.get(LabelText, m.id)
     return {
+        # Set if the English text was copied from a US label (app/label_texts.py).
+        "labelSource": {"name": label.label_name, "setId": label.set_id} if label else None,
         **catalog.detail(db, m, catalog.FALLBACK_LANGUAGE),
         "texts": {
             lang: {key: getattr(texts[lang], column) if lang in texts else "" for column, key in catalog.TEXT_FIELDS.items()}
@@ -134,11 +137,21 @@ def apply(db: Session, m: Medicine, body: MedicineIn) -> None:
 
 
 @router.get("")
-def list_records(q: str = "", db: Session = Depends(get_db)):
+def list_records(
+    q: str = Query("", max_length=100),
+    page: int = Query(1, ge=1),
+    size: int = Query(50, ge=1, le=200),
+    db: Session = Depends(get_db),
+):
+    """One page of records matching `q`, verified ones first. `total` counts every match."""
     pairs = catalog.look_alike_map(db)
-    records = [catalog.summary(m, pairs) for m in catalog.search(db, q, verified_only=False)]
-    edited = [r["updatedAt"] for r in records if r["updatedAt"]]
-    return {"records": records, "total": len(records), "lastEdited": max(edited, default=None)}
+    found, total = catalog.admin_page(db, q, page, size)
+    last_edited = db.scalar(select(func.max(Medicine.updated_at)))
+    return {
+        "records": [catalog.summary(m, pairs) for m in found],
+        "total": total,
+        "lastEdited": catalog.iso_utc(last_edited),
+    }
 
 
 @router.get("/{medicine_id}")
