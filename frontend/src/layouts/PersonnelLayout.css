@@ -1,8 +1,8 @@
-/* The kiosk fills the Pi's 1280 × 800 screen; on a bigger dev monitor it simply stretches. */
+/* Designed at 1280 × 800 and scaled to fill any screen (useKioskScale). */
 .kiosk {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: calc(100vh / var(--kiosk-scale, 1));
   background: var(--color-bg);
 }
 
@@ -11,6 +11,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  overflow-y: auto; /* an unusually long record scrolls under the top bar, which stays put */
 }
 
 /* Standard padded page body used by inner kiosk screens */
@@ -28,4 +29,8 @@
   justify-content: flex-end;
   gap: var(--kiosk-target-gap);
   margin-top: auto;
+}
+
+@media (orientation: portrait) {
+  .kiosk { --kiosk-margin: 24px; }
 }

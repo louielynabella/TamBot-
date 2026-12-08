@@ -12,6 +12,7 @@ import VoiceListeningModal from '../components/organisms/modals/VoiceListeningMo
 import { LANGUAGES, getStrings } from '../i18n/index.js'
 import { getPowerStatus } from '../services/api.js'
 import { KioskContext } from './KioskContext.jsx'
+import useKioskScale from './useKioskScale.js'
 import useIdleCountdown from './useIdleCountdown.js'
 import useVoiceCommands from './useVoiceCommands.js'
 import './PersonnelLayout.css'
@@ -24,6 +25,7 @@ const POWER_POLL_MS = 30_000
 const BARE_SCREENS = new Set(['sleep', 'welcome'])
 
 export default function PersonnelLayout() {
+  useKioskScale()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const screen = pathname.split('/')[2] ?? ''

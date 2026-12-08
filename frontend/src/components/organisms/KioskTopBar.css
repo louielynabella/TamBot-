@@ -2,6 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-16);
   height: var(--kiosk-topbar);
   padding: 0 var(--kiosk-margin);
   border-bottom: 1px solid var(--color-divider);
@@ -15,6 +16,7 @@
 }
 
 .kiosk-bar__logo {
+  flex: none;
   display: grid;
   place-items: center;
   width: 48px;
@@ -41,5 +43,12 @@
 .kiosk-bar__tools {
   display: flex;
   align-items: center;
+  flex: none;
   gap: var(--space-12);
+}
+
+/* Narrow bar: inner screens keep the logo and the screen title, and drop the name */
+@media (orientation: portrait) {
+  .kiosk-bar:has(.kiosk-bar__screen) .kiosk-bar__name { display: none; }
+  .kiosk-bar__screen { padding-left: 0; border-left: 0; font-size: var(--fs-p-s); line-height: var(--lh-display); }
 }
