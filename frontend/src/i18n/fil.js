@@ -188,7 +188,7 @@ const fil = {
     placeholder: 'I-type ang pangalan ng gamot',
     matches: (n) => `${n} ang tugma`,
     noMatch: 'Walang tugma. Tingnan ang spelling.',
-    keys: { clear: 'Burahin lahat', space: 'Space', delete: 'Burahin' },
+    keys: { clear: 'Burahin lahat', space: 'Space', delete: 'Burahin', symbols: '?123, mga numero at simbolo', letters: 'ABC, mga letra' },
   },
   modals: {
     lookAlike: {

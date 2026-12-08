@@ -186,7 +186,7 @@ const en = {
     placeholder: 'Type a medicine name',
     matches: (n) => `${n} ${n === 1 ? 'match' : 'matches'}`,
     noMatch: 'No match. Check the spelling.',
-    keys: { clear: 'Clear', space: 'Space', delete: 'Delete' },
+    keys: { clear: 'Clear', space: 'Space', delete: 'Delete', symbols: '?123, numbers and symbols', letters: 'ABC, letters' },
   },
   modals: {
     lookAlike: {

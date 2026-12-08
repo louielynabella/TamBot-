@@ -5,16 +5,16 @@
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-modal);
-  max-height: calc(100vh - var(--space-48));
+  max-height: calc(100vh / var(--kiosk-scale, 1) - var(--space-48));
 }
 
 .modal::backdrop {
   background: var(--scrim);
 }
 
-.modal--w-s { width: min(480px, 92vw); }
-.modal--w-m { width: min(640px, 92vw); }
-.modal--w-l { width: min(800px, 92vw); }
+.modal--w-s { width: min(480px, 92vw / var(--kiosk-scale, 1)); }
+.modal--w-m { width: min(640px, 92vw / var(--kiosk-scale, 1)); }
+.modal--w-l { width: min(800px, 92vw / var(--kiosk-scale, 1)); }
 
 .modal--admin {
   padding: var(--space-32);

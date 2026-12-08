@@ -147,6 +147,11 @@
 }
 
 /* ---------- Results ---------- */
+/* Cards scroll, so the buttons below them stay on screen */
+.results {
+  min-height: 0;
+}
+
 .results__summary {
   display: flex;
   gap: var(--space-8);
@@ -154,6 +159,8 @@
 }
 
 .results__grid {
+  min-height: 0;
+  overflow-y: auto;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--kiosk-gutter);
@@ -211,6 +218,7 @@
   justify-content: center;
   gap: var(--space-8);
   aspect-ratio: 4 / 3;
+  max-height: 300px; /* on extra-wide screens, leave room for the buttons below */
   border-radius: var(--radius-20);
   background: var(--color-surface-tint);
   color: var(--color-text-secondary);
@@ -235,13 +243,16 @@
 }
 
 /* ---------- Search ---------- */
+/* Matches scroll, so the keyboard stays on screen */
 .search {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
 .search__body {
+  min-height: 0;
   gap: var(--space-16);
 }
 
@@ -253,6 +264,9 @@
 }
 
 .search__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
@@ -270,7 +284,7 @@
 .ask {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - var(--kiosk-topbar));
+  height: calc(100vh / var(--kiosk-scale, 1) - var(--kiosk-topbar));
 }
 
 .ask__body {
@@ -515,18 +529,22 @@ ul.ask__text {
 }
 
 /*
- * Short windows only (a laptop browser, not the 800 px kiosk): tighten spacing so
- * Sleep, Home and Scan still fit without scrolling. The kiosk layout is unchanged.
+ * ---------- Portrait screens ----------
+ * Landscape screens of any size need nothing here: useKioskScale fits the 1280 × 800 design to them.
+ * A screen mounted upright is narrower (800 wide before scaling), so columns stack.
  */
-@media (max-height: 760px) {
-  .kiosk-page { gap: var(--space-16); padding-block: var(--space-24); }
+@media (orientation: portrait) {
+  .welcome__choices { grid-template-columns: 480px; }
 
-  .sleep { padding-block: var(--space-40) var(--space-24); }
-  .sleep__start.btn { margin-top: var(--space-24); }
+  .home__grid { grid-template-columns: 1fr; grid-template-rows: 2fr 1fr 1fr; }
+  .home__scan { grid-row: auto; }
 
-  .home__intro .mascot { --mascot-size: 72px !important; }
-  .home__grid { gap: var(--space-16); }
-  .home__grid .action-card--l { gap: var(--space-16); padding: var(--space-24); }
-  .home__grid .action-card__icon { width: 56px; height: 56px; }
-  .home__grid .action-card__chevron { top: var(--space-24); right: var(--space-24); }
+  .scan { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+
+  .medicine { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .medicine__photo { aspect-ratio: 16 / 5; }
+
+  .ask__body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: var(--space-16); }
+  .ask__suggested { flex-direction: row; flex-wrap: wrap; }
+  .ask__rules { margin-top: 0; }
 }

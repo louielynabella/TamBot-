@@ -35,7 +35,7 @@ export default function ScanResultsPage() {
   if (!slots.length) return <Navigate to="/personnel/scan" replace />
 
   return (
-    <div className="kiosk-page">
+    <div className="kiosk-page results">
       <div>
         <h1 className="t-h1">{t.results.title(slots.length)}</h1>
         <div className="results__summary">
